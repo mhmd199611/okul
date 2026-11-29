@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ألعاب تعليمية تفاعلية- Muhammed Edip Alomer">
-  <title>Muhammed Edip Alomer | okul</title>
+  <meta name="description" content="ألعاب تعليمية تفاعلية - Muhammed Edip Alomer">
+  <title>Muhammed Edip Alomer | okul - تصميم الشتاء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     /* ===== إعادة ضبط عام ===== */
     * {
@@ -17,174 +17,304 @@
     }
 
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1e40af;
-      --accent: #f59e0b;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text: #1e293b;
-      --text-light: #64748b;
-      --border: #e2e8f0;
+      --primary: #0284c7;         /* أزرق جليدي مشرق */
+      --primary-dark: #0f172a;    /* كحلي ليلي شتوي عميق */
+      --secondary: #1e3a8a;       /* أزرق شتوي داكن */
+      --accent: #38bdf8;          /* أزرق سماوي متجمد */
+      --ice-light: #e0f2fe;       /* أزرق ثلجي فاتح */
+      --bg: #f0f9ff;              /* خلفية ثلجية ناعمة */
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --text: #0f172a;
+      --text-light: #475569;
+      --border: #bae6fd;
     }
 
     body {
       font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      background-color: var(--bg);
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 45%, #f8fafc 100%);
       color: var(--text);
       line-height: 1.7;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* ===== الترويسة ===== */
+    /* ===== تأثير تساقط الثلوج الخفيف ===== */
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: #ffffff;
+      text-shadow: 0 0 6px rgba(14, 165, 233, 0.55);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.25;
+      }
+    }
+
+    .snowflake:nth-child(1)  { left: 5%;  font-size: 1.1rem; animation-duration: 11s; animation-delay: 0s; }
+    .snowflake:nth-child(2)  { left: 14%; font-size: 1.5rem; animation-duration: 14s; animation-delay: 2s; }
+    .snowflake:nth-child(3)  { left: 23%; font-size: 0.9rem; animation-duration: 9s;  animation-delay: 4s; }
+    .snowflake:nth-child(4)  { left: 32%; font-size: 1.3rem; animation-duration: 13s; animation-delay: 1s; }
+    .snowflake:nth-child(5)  { left: 41%; font-size: 1.6rem; animation-duration: 15s; animation-delay: 3s; }
+    .snowflake:nth-child(6)  { left: 50%; font-size: 1rem;   animation-duration: 10s; animation-delay: 5s; }
+    .snowflake:nth-child(7)  { left: 59%; font-size: 1.4rem; animation-duration: 12s; animation-delay: 0.5s; }
+    .snowflake:nth-child(8)  { left: 68%; font-size: 0.95rem;animation-duration: 9.5s;animation-delay: 2.5s; }
+    .snowflake:nth-child(9)  { left: 77%; font-size: 1.5rem; animation-duration: 14.5s;animation-delay: 1.5s; }
+    .snowflake:nth-child(10) { left: 86%; font-size: 1.2rem; animation-duration: 11.5s;animation-delay: 3.5s; }
+    .snowflake:nth-child(11) { left: 93%; font-size: 1.35rem;animation-duration: 13.5s;animation-delay: 4.5s; }
+    .snowflake:nth-child(12) { left: 47%; font-size: 0.85rem;animation-duration: 8.5s; animation-delay: 6s; }
+
+    /* ===== الترويسة الشتوية ===== */
     header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0369a1 100%);
       color: #fff;
-      padding: 3rem 1.5rem;
+      padding: 3.5rem 1.5rem 4.2rem;
       text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 10px 30px rgba(3, 105, 161, 0.2);
+    }
+
+    /* زخرفة ندفة ثلج كبيرة شفافة في الخلفية */
+    header::before {
+      content: "❄";
+      position: absolute;
+      top: -25px;
+      right: 6%;
+      font-size: 9rem;
+      color: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    header::after {
+      content: "❅";
+      position: absolute;
+      bottom: -20px;
+      left: 8%;
+      font-size: 7.5rem;
+      color: rgba(186, 230, 253, 0.08);
+      pointer-events: none;
+    }
+
+    .winter-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      color: #e0f2fe;
+      padding: 0.25rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.5px;
     }
 
     header h1 {
-      font-size: 2.2rem;
-      font-weight: 700;
+      font-size: 2.3rem;
+      font-weight: 800;
       margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
     header p {
-      font-size: 1.1rem;
-      opacity: 0.9;
-      font-weight: 300;
+      font-size: 1.15rem;
+      color: #bae6fd;
+      font-weight: 400;
     }
 
     /* ===== الحاوية الرئيسية ===== */
     main {
       flex: 1;
       width: 100%;
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 2.5rem 1.5rem;
+      position: relative;
+      z-index: 2;
     }
 
-    /* ===== قسم نبذة ===== */
+    /* ===== قسم نبذة (زجاجي ثلجي) ===== */
     .about {
-      background-color: var(--card-bg);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 2rem;
       margin-bottom: 2.5rem;
       text-align: center;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.08);
+      position: relative;
     }
 
     .about h2 {
-      font-size: 1.5rem;
-      color: var(--primary-dark);
+      font-size: 1.55rem;
+      color: var(--secondary);
       margin-bottom: 0.75rem;
+      font-weight: 700;
     }
 
     .about p {
       color: var(--text-light);
       max-width: 700px;
       margin: 0 auto;
+      font-size: 1.02rem;
+    }
+
+    /* ===== عنوان القسم ===== */
+    .section-title {
+      font-size: 1.55rem;
+      color: var(--primary-dark);
+      margin-bottom: 1.5rem;
+      padding-right: 0.85rem;
+      border-right: 4px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
     }
 
     /* ===== شبكة الألعاب ===== */
-    .section-title {
-      font-size: 1.5rem;
-      color: var(--text);
-      margin-bottom: 1.25rem;
-      padding-right: 0.75rem;
-      border-right: 4px solid var(--accent);
-    }
-
     .projects {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.6rem;
       margin-bottom: 2.5rem;
     }
 
-    /* ===== البطاقة النصية ===== */
+    /* ===== البطاقة الشتوية ===== */
     .card {
-      background-color: var(--card-bg);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem 1.5rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 16px;
+      padding: 1.85rem 1.5rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
     }
 
-    /* شريط ملون أعلى البطاقة */
+    /* شريط جليدي أعلى البطاقة */
     .card::before {
       content: "";
       position: absolute;
       top: 0;
       right: 0;
       left: 0;
-      height: 4px;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
+      height: 5px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
+    }
+
+    /* ندفة ثلج خفيفة في زاوية البطاقة */
+    .card::after {
+      content: "❄";
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 1.2rem;
+      color: #bae6fd;
+      opacity: 0.7;
+      transition: transform 0.4s ease, color 0.3s ease;
     }
 
     .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      transform: translateY(-6px);
+      border-color: #38bdf8;
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.15);
     }
 
-    /* أيقونة نصية بدل الصورة */
+    .card:hover::after {
+      transform: rotate(90deg);
+      color: #0284c7;
+    }
+
+    /* أيقونة البطاقة */
     .card-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      background-color: #eff6ff;
-      color: var(--primary);
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 700;
-      margin-bottom: 1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 4px 10px rgba(56, 189, 248, 0.18);
     }
 
     .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
-      color: var(--text);
+      font-size: 1.18rem;
+      margin-bottom: 0.55rem;
+      color: var(--primary-dark);
+      font-weight: 700;
     }
 
     .card p {
       color: var(--text-light);
       font-size: 0.95rem;
       flex: 1;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
     }
 
     .btn {
       display: inline-block;
-      background-color: var(--primary);
+      background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%);
       color: #fff;
       text-decoration: none;
-      padding: 0.65rem 1.25rem;
-      border-radius: 8px;
+      padding: 0.7rem 1.25rem;
+      border-radius: 10px;
       font-weight: 600;
       font-size: 0.95rem;
       text-align: center;
-      transition: background-color 0.2s ease;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
     }
 
     .btn:hover {
-      background-color: var(--primary-dark);
+      background: linear-gradient(135deg, #0369a1 0%, #0f172a 100%);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
+      transform: scale(1.01);
     }
 
-    /* ===== التذييل ===== */
+    /* ===== التذييل الشتوي ===== */
     footer {
-      background-color: var(--text);
-      color: #cbd5e1;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #bae6fd;
       text-align: center;
-      padding: 1.5rem;
-      font-size: 0.9rem;
+      padding: 1.75rem 1.5rem;
+      font-size: 0.92rem;
+      border-top: 3px solid var(--primary);
+      position: relative;
+      z-index: 2;
     }
 
     footer a {
@@ -199,11 +329,11 @@
     /* ===== التجاوب مع الهاتف ===== */
     @media (max-width: 600px) {
       header {
-        padding: 2.2rem 1rem;
+        padding: 2.5rem 1rem 3rem;
       }
 
       header h1 {
-        font-size: 1.6rem;
+        font-size: 1.7rem;
       }
 
       header p {
@@ -219,7 +349,7 @@
       }
 
       .section-title {
-        font-size: 1.25rem;
+        font-size: 1.3rem;
       }
 
       .projects {
@@ -230,8 +360,25 @@
 </head>
 <body>
 
+  <!-- ندفات الثلج المتساقطة -->
+  <div class="snowflakes" aria-hidden="true">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+  </div>
+
   <!-- الترويسة -->
   <header>
+    <div class="winter-badge">❄️ موسم الشتاء • Kış Teması ❄️</div>
     <h1>Muhammed Edip Alomer</h1>
     <p>ألعاب تعليمية تفاعلية</p>
   </header>
@@ -240,14 +387,14 @@
   <main>
     <!-- نبذة -->
     <section class="about">
-      <h2>مرحباً بك 👋</h2>
+      <h2>مرحباً بك في أجواء الشتاء ⛄</h2>
       <p>
-       مجموعة من الألعاب التعليمية التفاعلية. اختر إحدى الألعاب أدناه للبدء.
+        مجموعة من الألعاب التعليمية التفاعلية. اختر إحدى الألعاب أدناه للبدء والاستمتاع بالتعلّم.
       </p>
     </section>
 
     <!-- الألعاب -->
-    <h2 class="section-title">الألعاب</h2>
+    <h2 class="section-title">❄️ الألعاب التعليمية</h2>
     <div class="projects">
 
       <!-- 1. لعبة ذو زوايا أم دائري -->
@@ -258,7 +405,7 @@
         <a class="btn" href="koseli_yuvarlak.html">ابدأ اللعبة</a>
       </article>
 
-          <!-- 2. لعبة Olumlu Olumsuz Şimdiki Zaman -->
+      <!-- 2. لعبة Olumlu Olumsuz Şimdiki Zaman -->
       <article class="card">
         <div class="card-icon">✓</div>
         <h3>Olumlu Olumsuz Şimdiki Zaman</h3>
@@ -274,8 +421,7 @@
         <a class="btn" href="turkce_zamir.html">ابدأ اللعبة</a>
       </article>
 
-
-        <!-- 4. لعبة Yönelme Durumu -->
+      <!-- 4. لعبة Yönelme Durumu -->
       <article class="card">
         <div class="card-icon">➡</div>
         <h3>Yönelme Durumu</h3>
@@ -283,8 +429,7 @@
         <a class="btn" href="yonelme_durumu.html">ابدأ اللعبة</a>
       </article>
 
-
-         <!-- 5. لعبة Elbise -->
+      <!-- 5. لعبة Elbise -->
       <article class="card">
         <div class="card-icon">👕</div>
         <h3>Elbise</h3>
@@ -292,94 +437,87 @@
         <a class="btn" href="elbise.html">ابدأ اللعبة</a>
       </article>
 
+      <!-- 6. لعبة Türkçe Sayılar -->
+      <article class="card">
+        <div class="card-icon">🔢</div>
+        <h3>Türkçe Sayılar</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم الأرقام التركية من 1 إلى 100: اختبر معرفتك بأسئلة عشوائية من بنك أسئلة يضم 100 رقم، مع مؤثرات صوتية وتحدٍّ من 20 سؤالاً في كل جولة.</p>
+        <a class="btn" href="sayilar.html">ابدأ اللعبة</a>
+      </article>
 
-<!-- 6. لعبة Türkçe Sayılar -->
-<article class="card">
-  <div class="card-icon">🔢</div>
-  <h3>Türkçe Sayılar</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم الأرقام التركية من 1 إلى 100: اختبر معرفتك بأسئلة عشوائية من بنك أسئلة يضم 100 رقم، مع مؤثرات صوتية وتحدٍّ من 20 سؤالاً في كل جولة.</p>
-  <a class="btn" href="sayilar.html">ابدأ اللعبة</a>
-</article>
-
-
-<!-- لعبة Aylar - Dinle ve Bul -->
-<article class="card">
-  <div class="card-icon">📅</div>
-  <h3>Aylar: Dinle ve Bul</h3>
-  <p>لعبة تفاعلية لتعلم أشهُر السنة بالتركية عبر الاستماع: استمع لنطق الشهر بالتركية واختر الكلمة الصحيحة من بين الخيارات.</p>
-  <a class="btn" href="aylar.html">ابدأ اللعبة</a>
-</article>
-
+      <!-- لعبة Aylar - Dinle ve Bul -->
+      <article class="card">
+        <div class="card-icon">📅</div>
+        <h3>Aylar: Dinle ve Bul</h3>
+        <p>لعبة تفاعلية لتعلم أشهُر السنة بالتركية عبر الاستماع: استمع لنطق الشهر بالتركية واختر الكلمة الصحيحة من بين الخيارات.</p>
+        <a class="btn" href="aylar.html">ابدأ اللعبة</a>
+      </article>
 
       <!-- لعبة Renkler -->
-<article class="card">
-  <div class="card-icon">🎨</div>
-  <h3>Renkler</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم الألوان بالتركية (Renkler): تعرّف على الألوان الأساسية وكتابتها ونطقها الصحيح من خلال 10 أسئلة عشوائية تفاعلية.</p>
-  <a class="btn" href="renkler.html">Oyuna Başla</a>
-</article>
+      <article class="card">
+        <div class="card-icon">🎨</div>
+        <h3>Renkler</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم الألوان بالتركية (Renkler): تعرّف على الألوان الأساسية وكتابتها ونطقها الصحيح من خلال 10 أسئلة عشوائية تفاعلية.</p>
+        <a class="btn" href="renkler.html">Oyuna Başla</a>
+      </article>
 
-<!-- لعبة علامات الترقيم -->
-<article class="card">
-  <div class="card-icon">✏️</div>
-  <h3>علامات الترقيم</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم استخدام الفاصلة ( ، ) والنقطة ( . ): اختبر مهاراتك في اختيار العلامة المناسبة للجمل من خلال 10 أسئلة عشوائية تفاعلية.</p>
-  <a class="btn" href="arabic.html">ابدأ اللعب</a>
-</article>
+      <!-- لعبة علامات الترقيم -->
+      <article class="card">
+        <div class="card-icon">✏️</div>
+        <h3>علامات الترقيم</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم استخدام الفاصلة ( ، ) والنقطة ( . ): اختبر مهاراتك في اختيار العلامة المناسبة للجمل من خلال 10 أسئلة عشوائية تفاعلية.</p>
+        <a class="btn" href="arabic.html">ابدأ اللعب</a>
+      </article>
 
-<!-- لعبة الملابس والمحادثة بالتركية -->
-<article class="card">
-  <div class="card-icon">👕</div>
-  <h3>الملابس والمحادثة (Türkçe)</h3>
-  <p>نشاط محادثة تفاعلي لتعلّم أسماء الملابس والألوان باللغة التركية: تدرّب على تكوين جمل النفي والإثبات من خلال 25 بطاقة مصوّرة ومتنوعة.</p>
-  <a class="btn" href="benim_arkada.html">ابدأ اللعب</a>
-</article>
-
-
-<article class="card">
-  <div class="card-icon">🚦</div>
-  <h3>إشارات المرور (Trafik İşaretleri)</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم واختبار معرفتك بإشارات المرور والسلامة الطرقية باللغة التركية: أسئلة عشوائية بـ 3 خيارات مع نغمات تشجيعية وتأثيرات بصرية مميزة.</p>
-  <a class="btn" href="trafik_isaretleri_oyunu.html">ابدأ اللعب</a>
-</article>
-
-
-<article class="card">
-  <div class="card-icon">📍</div>
-  <h3>حالة التواجد (Bulunma Durumu)</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم واختبار قاعدة لواحق التواجد (-da / -de / -ta / -te) باللغة التركية: 20 سؤالاً عشوائياً بـ 3 خيارات مع نغمات تشجيعية وتأثيرات بصرية مميزة.</p>
-  <a class="btn" href="bulunma_durumu.html">ابدأ اللعب</a>
-</article>
-
-<article class="card">
-  <div class="card-icon">⛰️</div>
-  <h3>التقريب لأقرب عشرة (En Yakın Onluğa Yuvarlama)</h3>
-  <p>لعبة تفاعلية مستوحاة من «تل التقريب» (Yuvarlama Tepesi) لتعلّم تقريب الأعداد من 11 إلى 99 (بدون العشرات): 20 سؤالاً عشوائياً بدائرتي اختيار مع نغمات Web Audio API، انتقال تلقائي عند الصواب، وزر Sonraki Soru عند الخطأ.</p>
-  <a class="btn" href="yuvarlama.html">ابدأ اللعب</a>
-</article>
-
-
-<article class="card">
-  <div class="card-icon">🧍</div>
-  <h3>أجزاء جسم الإنسان (İnsan Vücudunun Bölümleri)</h3>
-  <p>لعبة تفاعلية ممتعة لتعلّم ومراجعة أسماء أجزاء الجسم باللغة التركية: أسئلة عشوائية بخيارات متعددة، مؤثرات صوتية عبر Web Audio API، إطار أخضر وتفاعل فوري عند الصواب، وزر Sonraki Soru عند الخطأ، وكأس التفوق 🏆 في النهاية.</p>
-  <a class="btn" href="vucudumuz.html">ابدأ اللعب</a>
-</article>
+      <!-- لعبة الملابس والمحادثة بالتركية -->
+      <article class="card">
+        <div class="card-icon">🧥</div>
+        <h3>الملابس والمحادثة (Türkçe)</h3>
+        <p>نشاط محادثة تفاعلي لتعلّم أسماء الملابس والألوان باللغة التركية: تدرّب على تكوين جمل النفي والإثبات من خلال 25 بطاقة مصوّرة ومتنوعة.</p>
+        <a class="btn" href="benim_arkada.html">ابدأ اللعب</a>
+      </article>
 
       <article class="card">
-  <div class="card-icon">⏳</div>
-  <h3>الزمن الحاضر (Şimdiki Zaman Atölyesi)</h3>
-  <p>لعبة تفاعلية لتعلّم تصريف الأفعال في الزمن الحاضر باللغة التركية: 20 فعلاً عشوائياً واختيار اللاحقة الصحيحة (-ıyor / -iyor / -uyor / -üyor) ثم اختيار لاحقة الضمير بحرية، مع مؤثرات صوتية وتفاعل فوري.</p>
-  <a class="btn" href="simdiki_zaman_atolyesi.html">ابدأ اللعب</a>
-</article>
+        <div class="card-icon">🚦</div>
+        <h3>إشارات المرور (Trafik İşaretleri)</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم واختبار معرفتك بإشارات المرور والسلامة الطرقية باللغة التركية: أسئلة عشوائية بـ 3 خيارات مع نغمات تشجيعية وتأثيرات بصرية مميزة.</p>
+        <a class="btn" href="trafik_isaretleri_oyunu.html">ابدأ اللعب</a>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">📍</div>
+        <h3>حالة التواجد (Bulunma Durumu)</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم واختبار قاعدة لواحق التواجد (-da / -de / -ta / -te) باللغة التركية: 20 سؤالاً عشوائياً بـ 3 خيارات مع نغمات تشجيعية وتأثيرات بصرية مميزة.</p>
+        <a class="btn" href="bulunma_durumu.html">ابدأ اللعب</a>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🏔️</div>
+        <h3>التقريب لأقرب عشرة (En Yakın Onluğa Yuvarlama)</h3>
+        <p>لعبة تفاعلية مستوحاة من «تل التقريب» (Yuvarlama Tepesi) لتعلّم تقريب الأعداد من 11 إلى 99 (بدون العشرات): 20 سؤالاً عشوائياً بدائرتي اختيار مع نغمات Web Audio API، انتقال تلقائي عند الصواب، وزر Sonraki Soru عند الخطأ.</p>
+        <a class="btn" href="yuvarlama.html">ابدأ اللعب</a>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">🧍</div>
+        <h3>أجزاء جسم الإنسان (İnsan Vücudunun Bölümleri)</h3>
+        <p>لعبة تفاعلية ممتعة لتعلّم ومراجعة أسماء أجزاء الجسم باللغة التركية: أسئلة عشوائية بخيارات متعددة، مؤثرات صوتية عبر Web Audio API، إطار أخضر وتفاعل فوري عند الصواب، وزر Sonraki Soru عند الخطأ، وكأس التفوق 🏆 في النهاية.</p>
+        <a class="btn" href="vucudumuz.html">ابدأ اللعب</a>
+      </article>
+
+      <article class="card">
+        <div class="card-icon">⏳</div>
+        <h3>الزمن الحاضر (Şimdiki Zaman Atölyesi)</h3>
+        <p>لعبة تفاعلية لتعلّم تصريف الأفعال في الزمن الحاضر باللغة التركية: 20 فعلاً عشوائياً واختيار اللاحقة الصحيحة (-ıyor / -iyor / -uyor / -üyor) ثم اختيار لاحقة الضمير بحرية، مع مؤثرات صوتية وتفاعل فوري.</p>
+        <a class="btn" href="simdiki_zaman_atolyesi.html">ابدأ اللعب</a>
+      </article>
       
     </div>
   </main>
 
   <!-- التذييل -->
   <footer>
-    <p>&copy; 2026 Muhammed Edip Alomer — جميع الحقوق محفوظة</p>
-
+    <p>❄️ &copy; 2026 Muhammed Edip Alomer — جميع الحقوق محفوظة ❄️</p>
   </footer>
 
 </body>
