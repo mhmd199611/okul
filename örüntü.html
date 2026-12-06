@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Sayı ve Şekil Örüntüleri — Kış Oyunu</title>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces — Icy Winter Pastels */
+      --background: #eaf5ff;
+      --bg-sky-top: #dff0ff;
+      --bg-sky-bottom: #f5faff;
+      --surface-container-low: #ffffff;
+      --surface-container: #edf6ff;
+      --surface-container-high: #d7ecfe;
+      --surface-ice-glow: #f7fbff;
+
+      /* Ink */
+      --on-surface: #132d46;
+      --on-surface-variant: #3e5c7a;
+
+      /* Rules & Outlines */
+      --outline: #8ab7dc;
+      --outline-variant: #c9e2f6;
+
+      /* Accents — Sticker Pop in Winter Hues */
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --on-primary: #ffffff;
+      --primary-container: #bae6fd;
+      --on-primary-container: #0c3554;
+
+      --secondary: #6b46c1;
+      --secondary-container: #ede9fe;
+      --on-secondary-container: #3b1f7a;
+
+      --tertiary: #0ea5e9;
+      --frost-sparkle: #38bdf8;
+
+      /* Semantic */
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --positive-text: #14532d;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --error-text: #7f1d1d;
+
+      /* Shape SVG Palette */
+      --shape-snowflake: #0284c7;
+      --shape-snowflake-soft: #bae6fd;
+      --shape-star: #eab308;
+      --shape-star-stroke: #b45309;
+      --shape-tree: #16a34a;
+      --shape-tree-trunk: #92400e;
+      --shape-heart: #e11d48;
+      --shape-sun: #f97316;
+      --shape-sun-center: #fde047;
+      --shape-moon: #7c3aed;
+      --shape-diamond: #0d9488;
+      --shape-triangle: #db2777;
+      --trophy-gold: #f59e0b;
+      --trophy-gold-light: #fde047;
+      --trophy-gold-dark: #b45309;
+      --snowman-carrot: #f97316;
+      --snowman-scarf: #e11d48;
+
+      /* Focus */
+      --focus: #0369a1;
+
+      /* Fonts — zero external dependencies, rounded kid-friendly fallback chain */
+      --font-headline: 'Nunito', 'Quicksand', 'Varela Round', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', 'Quicksand', 'Varela Round', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-label: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+      /* Type Scale (Focused Tool, fluid for 100dvh fit) */
+      --display-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.35rem);
+      --headline-size: clamp(1.125rem, 0.95rem + 0.85vw, 1.55rem);
+      --subhead-size: clamp(0.95rem, 0.88rem + 0.35vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Shape Radii */
+      --rounded: 1.125rem;
+      --rounded-lg: 1.75rem;
+      --rounded-full: 9999px;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.875rem;
+      --space-lg: 1.25rem;
+      --space-xl: 1.75rem;
+      --space-2xl: 2.5rem;
+
+      /* Tinted Shadows */
+      --shadow-ice: 0 8px 26px rgb(2 132 199 / 0.16);
+      --shadow-ice-deep: 0 12px 30px rgb(3 105 161 / 0.28);
+      --shadow-grape: 0 6px 20px rgb(107 70 193 / 0.2);
+      --shadow-tile: 0 4px 12px rgb(14 165 233 / 0.14);
+      --shadow-green: 0 6px 18px rgb(21 128 61 / 0.24);
+      --shadow-red: 0 6px 18px rgb(220 38 38 / 0.24);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+      --pop-scale: scale(1.03);
+      --lift: translateY(-3px);
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overflow-x: clip;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--background) 55%, var(--bg-sky-bottom) 100%);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Snow Canvas Backdrop */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Decorative Rolling Snow Hills at Bottom */
+    .snow-hills {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(44px, 8vh, 88px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Viewport Shell — guaranteed no vertical or horizontal scroll */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      height: 100dvh;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: clamp(0.5rem, 1.5vh, 1.25rem) clamp(0.65rem, 2.5vw, 1.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      gap: clamp(0.5rem, 1.2vh, 0.875rem);
+      overflow: hidden;
+    }
+
+    .app-shell * {
+      min-width: 0;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenPop var(--dur-long) var(--ease-bounce);
+    }
+
+    /* Main Card */
+    .card {
+      width: 100%;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-ice);
+      padding: clamp(0.9rem, 2.4vh, 1.75rem) clamp(0.9rem, 3vw, 2rem);
+      border: 2px solid var(--outline-variant);
+    }
+
+    /* Start Screen */
+    .start-card {
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.65rem, 1.8vh, 1.15rem);
+    }
+
+    .winter-hero-art {
+      width: clamp(92px, 16vh, 138px);
+      height: clamp(92px, 16vh, 138px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-tile);
+      border: 3px solid var(--outline-variant);
+      flex-shrink: 0;
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .display-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+
+    .display-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .start-desc {
+      margin: 0;
+      max-width: 44ch;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.35rem 0.85rem;
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.9rem);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .feature-pill.best-pill {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+      color: var(--on-secondary-container);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: 0.75rem 1.75rem;
+      border-radius: var(--rounded-full);
+      font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+      font-weight: 800;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-ice);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: var(--pop-scale);
+      box-shadow: var(--shadow-ice-deep);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-secondary:hover {
+      transform: var(--pop-scale);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Game Screen Layout */
+    .screen-game-inner {
+      justify-content: space-between;
+      gap: clamp(0.45rem, 1.2vh, 0.85rem);
+    }
+
+    .hud-header {
+      width: 100%;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--shadow-tile);
+      border: 2px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .hud-progress-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded-full);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 0.78rem + 0.2vw, 0.95rem);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge-question {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      min-width: 52px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .hud-right-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .badge-score {
+      background: var(--positive-bg);
+      color: var(--positive-text);
+      border: 2px solid var(--positive);
+    }
+
+    .sound-toggle {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .sound-toggle:hover {
+      background: var(--surface-container-high);
+      transform: var(--pop-scale);
+    }
+
+    .sound-toggle[aria-pressed="false"] {
+      opacity: 0.72;
+    }
+
+    /* Game Question Card */
+    .game-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(0.5rem, 1.3vh, 1rem);
+      padding: clamp(0.75rem, 2vh, 1.4rem) clamp(0.75rem, 2.5vw, 1.65rem);
+    }
+
+    .question-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.25rem, 0.7vh, 0.45rem);
+      flex-shrink: 0;
+    }
+
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.75rem;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--surface-container);
+      color: var(--primary);
+      border: 2px solid var(--outline-variant);
+    }
+
+    .type-chip.shape-mode {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border-color: var(--secondary);
+    }
+
+    .question-prompt {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    /* Sequence Strip */
+    .sequence-stage {
+      width: 100%;
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: clamp(0.55rem, 1.6vh, 1.1rem) clamp(0.45rem, 1.5vw, 1rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sequence-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.28rem, 1.1vw, 0.75rem);
+      flex-wrap: nowrap;
+    }
+
+    .seq-connector {
+      color: var(--outline);
+      font-weight: 900;
+      font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+      flex-shrink: 0;
+    }
+
+    .seq-tile {
+      flex: 1 1 0;
+      max-width: 96px;
+      min-width: 0;
+      height: clamp(52px, 9.5vh, 84px);
+      background: var(--surface-container-low);
+      border: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 0.9rem + 1.3vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      padding: 0.25rem;
+      transition: transform var(--dur-short) var(--ease-bounce), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .seq-tile.shape-tile {
+      max-width: 82px;
+      min-width: 0;
+      height: clamp(46px, 8.5vh, 74px);
+    }
+
+    .seq-tile.mystery {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-style: dashed;
+      color: var(--primary);
+      animation: gentlePulse 1.6s var(--ease-in-out) infinite;
+    }
+
+    .seq-tile.revealed {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      border-style: solid;
+      color: var(--positive-text);
+      animation: none;
+      transform: scale(1.06);
+    }
+
+    .seq-tile svg {
+      width: 78%;
+      height: 78%;
+      display: block;
+    }
+
+    /* Options 2x2 Grid */
+    .options-grid {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.5rem, 1.4vh, 0.9rem);
+      align-items: stretch;
+    }
+
+    .option-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 54px;
+      background: var(--surface-container-low);
+      border: 3px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.75rem;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:not(:disabled):hover {
+      border-color: var(--primary);
+      transform: var(--lift);
+      box-shadow: var(--shadow-ice);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      position: absolute;
+      left: clamp(0.45rem, 1.2vw, 0.85rem);
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(24px, 3.6vh, 30px);
+      height: clamp(24px, 3.6vh, 30px);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.88rem);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-value {
+      font-weight: 900;
+      font-size: clamp(1.35rem, 1.05rem + 1.5vw, 2.15rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-value svg {
+      width: clamp(36px, 6.2vh, 56px);
+      height: clamp(36px, 6.2vh, 56px);
+      display: block;
+    }
+
+    /* Correct / Wrong Option States (using border-color + box-shadow, no border-width jump) */
+    .option-btn.is-correct {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      box-shadow: var(--shadow-green);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .option-btn.is-correct .option-value {
+      color: var(--positive-text);
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      box-shadow: var(--shadow-red);
+      animation: gentleShake 420ms var(--ease-in-out);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--error);
+      color: var(--on-primary);
+    }
+
+    .option-btn.is-wrong .option-value {
+      color: var(--error-text);
+    }
+
+    /* Feedback Footer — fixed min-height so layout never jumps */
+    .feedback-bar {
+      min-height: clamp(50px, 7.5vh, 62px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      flex-shrink: 0;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .feedback-bar.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    .feedback-bar.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    .feedback-msg {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: clamp(0.84rem, 0.78rem + 0.25vw, 0.98rem);
+      font-weight: 800;
+      color: var(--on-surface-variant);
+      line-height: 1.25;
+      flex: 1;
+    }
+
+    .feedback-bar.is-correct .feedback-msg {
+      color: var(--positive-text);
+    }
+
+    .feedback-bar.is-wrong .feedback-msg {
+      color: var(--error-text);
+    }
+
+    .next-btn {
+      display: none;
+      min-height: 44px;
+      padding: 0.45rem 1.25rem;
+      font-size: clamp(0.88rem, 0.82rem + 0.25vw, 1rem);
+      flex-shrink: 0;
+    }
+
+    .next-btn.visible {
+      display: inline-flex;
+      animation: screenPop var(--dur-short) var(--ease-bounce);
+    }
+
+    /* End Screen */
+    .end-card {
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.6rem, 1.6vh, 1.1rem);
+    }
+
+    .trophy-wrap {
+      width: clamp(92px, 16vh, 136px);
+      height: clamp(92px, 16vh, 136px);
+      border-radius: var(--rounded-full);
+      background: var(--warning-bg);
+      border: 3px solid var(--trophy-gold);
+      box-shadow: var(--shadow-ice);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.8rem, 7vh, 4.2rem);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .score-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .score-big {
+      font-size: clamp(2.4rem, 1.8rem + 3vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .score-out-of {
+      font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem);
+      font-weight: 800;
+      color: var(--on-surface-variant);
+    }
+
+    .summary-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .summary-tile {
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: clamp(0.45rem, 1.2vh, 0.75rem) var(--space-xs);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+    }
+
+    .summary-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+
+    .summary-val {
+      font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .summary-val.val-positive { color: var(--positive); }
+    .summary-val.val-error { color: var(--error); }
+    .summary-val.val-best { color: var(--secondary); }
+
+    /* Animations */
+    @keyframes screenPop {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .hud-header {
+        padding: 0.35rem 0.55rem;
+      }
+
+      .sound-label {
+        display: none;
+      }
+
+      .seq-connector {
+        display: none;
+      }
+
+      .option-letter {
+        left: 0.4rem;
+        width: 22px;
+        height: 22px;
+        font-size: 0.72rem;
+      }
+
+      .feedback-bar {
+        border-radius: var(--rounded);
+        padding: 0.4rem 0.65rem;
+      }
+    }
+
+    @media (max-height: 620px) {
+      .winter-hero-art, .trophy-wrap {
+        width: 82px;
+        height: 82px;
+      }
+      .card {
+        padding: 0.65rem 1rem;
+      }
+      .seq-tile {
+        height: 46px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <svg class="snow-hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,70 C280,10 520,115 840,55 C1120,5 1290,85 1440,40 L1440,120 L0,120 Z" fill="var(--surface-container-high)" opacity="0.75"></path>
+    <path d="M0,90 C340,35 660,120 1020,65 C1220,35 1350,75 1440,60 L1440,120 L0,120 Z" fill="var(--surface-container-low)" opacity="0.9"></path>
+  </svg>
+
+  <main class="app-shell">
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active" aria-labelledby="start-title">
+      <div class="card start-card">
+        <div class="winter-hero-art" aria-hidden="true">
+          <!-- Cute Snowman SVG -->
+          <svg viewBox="0 0 120 120" width="90%" height="90%">
+            <!-- Body -->
+            <circle cx="60" cy="84" r="26" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"></circle>
+            <circle cx="60" cy="48" r="19" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3"></circle>
+            <!-- Scarf -->
+            <path d="M43,63 Q60,71 77,63 L75,70 Q60,77 45,70 Z" fill="var(--snowman-scarf)"></path>
+            <rect x="64" y="65" width="8" height="16" rx="4" fill="var(--snowman-scarf)"></rect>
+            <!-- Hat -->
+            <rect x="40" y="29" width="40" height="6" rx="3" fill="var(--primary)"></rect>
+            <rect x="46" y="13" width="28" height="18" rx="5" fill="var(--primary)"></rect>
+            <rect x="46" y="25" width="28" height="4" fill="var(--frost-sparkle)"></rect>
+            <!-- Face -->
+            <circle cx="53" cy="45" r="2.7" fill="var(--on-surface)"></circle>
+            <circle cx="67" cy="45" r="2.7" fill="var(--on-surface)"></circle>
+            <polygon points="60,48 72,51 60,54" fill="var(--snowman-carrot)"></polygon>
+            <path d="M53,56 Q60,61 67,56" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round"></path>
+            <!-- Buttons -->
+            <circle cx="60" cy="80" r="2.5" fill="var(--primary)"></circle>
+            <circle cx="60" cy="91" r="2.5" fill="var(--primary)"></circle>
+            <!-- Little Snowflakes -->
+            <circle cx="20" cy="30" r="3" fill="var(--frost-sparkle)"></circle>
+            <circle cx="98" cy="24" r="3.5" fill="var(--frost-sparkle)"></circle>
+            <circle cx="102" cy="56" r="2.5" fill="var(--outline)"></circle>
+          </svg>
+        </div>
+
+        <span class="kicker-pill">2. Sınıf Matematik Macerası</span>
+
+        <h1 id="start-title" class="display-title">
+          Sayı ve Şekil <em>Örüntüleri</em>
+        </h1>
+
+        <p class="start-desc">
+          Kış diyarına hoş geldin! 20 eğlenceli soruyu çöz, 100 puanı topla ve şampiyonluk kupasını kazan!
+        </p>
+
+        <div class="feature-pills">
+          <span class="feature-pill">❄️ 20 Soru</span>
+          <span class="feature-pill">🔢 Sayı Örüntüleri</span>
+          <span class="feature-pill">⭐ Şekil Örüntüleri</span>
+          <span id="best-score-pill" class="feature-pill best-pill" hidden>🏆 En İyi: <span id="start-best-val">0</span> / 100</span>
+        </div>
+
+        <button id="btn-start" type="button" class="btn btn-primary" onclick="startGame()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+          Oyuna Başla
+        </button>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="screen-game" class="screen screen-game-inner" aria-label="Oyun Alanı">
+      <header class="hud-header">
+        <div class="hud-progress-group">
+          <span id="hud-q-counter" class="hud-badge badge-question">Soru 1 / 20</span>
+          <div class="progress-track" aria-hidden="true">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-right-group">
+          <span id="hud-score" class="hud-badge badge-score">Puan: 0</span>
+          <button id="btn-sound" type="button" class="sound-toggle" aria-pressed="true" aria-label="Sesi Aç veya Kapat" onclick="toggleSound()">
+            <span id="sound-icon" aria-hidden="true">🔊</span>
+            <span id="sound-label" class="sound-label">Ses Açık</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="card game-card">
+        <div class="question-top">
+          <span id="q-type-chip" class="type-chip">Sayı Örüntüsü</span>
+          <h2 id="q-prompt" class="question-prompt">Soru işareti (?) yerine hangi sayı gelmeli?</h2>
+        </div>
+
+        <div class="sequence-stage" aria-live="polite">
+          <div id="sequence-row" class="sequence-row"></div>
+        </div>
+
+        <div id="options-grid" class="options-grid" role="group" aria-label="Cevap Seçenekleri"></div>
+
+        <div id="feedback-bar" class="feedback-bar" aria-live="polite">
+          <div id="feedback-msg" class="feedback-msg">Doğru seçeneğe dokun!</div>
+          <button id="btn-next" type="button" class="btn btn-primary next-btn" onclick="nextQuestion()">
+            Sonraki Soru
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="M13 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- END SCREEN -->
+    <section id="screen-end" class="screen" aria-labelledby="end-title">
+      <div class="card end-card">
+        <div class="trophy-wrap" aria-hidden="true">🏆</div>
+
+        <span class="kicker-pill">Oyun Tamamlandı</span>
+
+        <h2 id="end-title" class="display-title">Tebrikler! <em>Harika</em> İş!</h2>
+
+        <div class="score-hero">
+          <span id="end-score-num" class="score-big">0</span>
+          <span class="score-out-of">/ 100 Puan</span>
+        </div>
+
+        <p id="end-subtitle" class="start-desc">Kış örüntülerini ustalıkla çözdün!</p>
+
+        <div class="summary-grid">
+          <div class="summary-tile">
+            <span class="summary-label">Doğru</span>
+            <span id="end-correct-val" class="summary-val val-positive">0 / 20</span>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">Yanlış</span>
+            <span id="end-wrong-val" class="summary-val val-error">0 / 20</span>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">En İyi Skor</span>
+            <span id="end-best-val" class="summary-val val-best">0</span>
+          </div>
+        </div>
+
+        <button id="btn-replay" type="button" class="btn btn-secondary" onclick="replayGame()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Tekrar Oyna
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    (function () {
+      const TOTAL_QUESTIONS = 20;
+      const POINTS_PER_QUESTION = 5;
+      const AUTO_ADVANCE_MS = 1200;
+      const NUMBER_STEP_POOL = [1, 2, 3, 4, 5, 10, -1, -2, -3, -4, -5, -10];
+      const OPTION_LETTERS = [`A`, `B`, `C`, `D`];
+
+      const PRAISE_WORDS = [
+        `Harika!`,
+        `Süper!`,
+        `Aferin!`,
+        `Çok İyi!`,
+        `Mükemmel!`,
+        `Bravo!`
+      ];
+
+      /* 8 Distinct Winter & Geometric Shapes (high-contrast silhouettes + token colors) */
+      const SHAPE_CATALOG = [
+        {
+          id: `snowflake`,
+          label: `Kar Tanesi`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--shape-snowflake)" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="58"/><line x1="9.5" y1="19" x2="54.5" y2="45"/><line x1="54.5" y1="19" x2="9.5" y2="45"/><polyline points="25,13 32,20 39,13" fill="none"/><polyline points="25,51 32,44 39,51" fill="none"/><polyline points="14,27 21,25 19,18" fill="none"/><polyline points="50,37 43,39 45,46" fill="none"/><polyline points="45,18 43,25 50,27" fill="none"/><polyline points="19,46 21,39 14,37" fill="none"/></g><circle cx="32" cy="32" r="5" fill="var(--shape-snowflake-soft)" stroke="var(--shape-snowflake)" stroke-width="3"/></svg>`
+        },
+        {
+          id: `star`,
+          label: `Yıldız`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,6 39.8,22.2 57.6,24.6 44.6,37 47.8,54.8 32,46.2 16.2,54.8 19.4,37 6.4,24.6 24.2,22.2" fill="var(--shape-star)" stroke="var(--shape-star-stroke)" stroke-width="3" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: `tree`,
+          label: `Çam Ağacı`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="47" width="10" height="11" rx="2" fill="var(--shape-tree-trunk)"/><polygon points="32,7 50,28 14,28" fill="var(--shape-tree)"/><polygon points="32,19 53,40 11,40" fill="var(--shape-tree)"/><polygon points="32,30 56,50 8,50" fill="var(--shape-tree)"/></svg>`
+        },
+        {
+          id: `heart`,
+          label: `Kalp`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32,55 C32,55 8,40 8,22.5 C8,14 14.8,8 22.5,8 C27.2,8 30.6,10.4 32,13.4 C33.4,10.4 36.8,8 41.5,8 C49.2,8 56,14 56,22.5 C56,40 32,55 32,55 Z" fill="var(--shape-heart)"/></svg>`
+        },
+        {
+          id: `sun`,
+          label: `Güneş`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="var(--shape-sun)" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="5" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="59"/><line x1="5" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="59" y2="32"/><line x1="13" y1="13" x2="18" y2="18"/><line x1="46" y1="46" x2="51" y2="51"/><line x1="51" y1="13" x2="46" y2="18"/><line x1="18" y1="46" x2="13" y2="51"/></g><circle cx="32" cy="32" r="14" fill="var(--shape-sun-center)" stroke="var(--shape-sun)" stroke-width="3.5"/></svg>`
+        },
+        {
+          id: `moon`,
+          label: `Hilal Ay`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M42,10 C27,12 16,24 16,38 C16,51 27,57 42,54 C31,51 26,43 26,33 C26,22 32,14 42,10 Z" fill="var(--shape-moon)" stroke="var(--shape-moon)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: `diamond`,
+          label: `Elmas`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,7 55,32 32,57 9,32" fill="var(--shape-diamond)" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="32,16 44,32 32,48 20,32" fill="var(--surface-container-low)" opacity="0.28"/></svg>`
+        },
+        {
+          id: `triangle`,
+          label: `Üçgen`,
+          svg: `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,9 57,53 7,53" fill="var(--shape-triangle)" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+        }
+      ];
+
+      /* Game State */
+      const state = {
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        bestScore: 0,
+        locked: false,
+        soundEnabled: true,
+        autoTimer: null,
+        audioCtx: null
+      };
+
+      /* Helper: Random integer [min, max] */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      /* Helper: Fisher-Yates shuffle */
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      /* Web Audio API Synthesis (zero external audio files) */
+      function ensureAudio() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+        }
+        if (state.audioCtx && state.audioCtx.state === `suspended`) {
+          state.audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playTone(freq, startOffset, duration, type, volume) {
+        if (!state.soundEnabled || !state.audioCtx) return;
+        try {
+          const ctx = state.audioCtx;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || `sine`;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (e) {
+          /* Ignore audio errors silently */
+        }
+      }
+
+      function playWelcomeSound() {
+        playTone(523.25, 0, 0.14, `sine`, 0.14);
+        playTone(659.25, 0.09, 0.14, `sine`, 0.14);
+        playTone(783.99, 0.18, 0.24, `triangle`, 0.15);
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0, 0.12, `triangle`, 0.16);
+        playTone(659.25, 0.08, 0.12, `triangle`, 0.16);
+        playTone(783.99, 0.16, 0.14, `triangle`, 0.16);
+        playTone(1046.5, 0.24, 0.28, `sine`, 0.18);
+      }
+
+      function playWrongSound() {
+        playTone(311.13, 0, 0.18, `triangle`, 0.15);
+        playTone(233.08, 0.16, 0.28, `sawtooth`, 0.09);
+      }
+
+      function playVictorySound() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        for (let i = 0; i < notes.length; i++) {
+          playTone(notes[i], times[i], i === notes.length - 1 ? 0.42 : 0.14, `triangle`, 0.16);
+        }
+      }
+
+      /* Number Pattern Question Generator (Numbers strictly 11–99, step ±1..±5, ±10) */
+      function generateNumberQuestion(preferredSign, usedKeys) {
+        let attempts = 0;
+        while (attempts < 120) {
+          attempts++;
+          const signFiltered = NUMBER_STEP_POOL.filter(function (s) {
+            return preferredSign === `pos` ? s > 0 : s < 0;
+          });
+          const step = signFiltered[randInt(0, signFiltered.length - 1)];
+
+          let minStart = 11;
+          let maxStart = 99;
+          if (step > 0) {
+            maxStart = 99 - 4 * step;
+          } else {
+            minStart = 11 + 4 * Math.abs(step);
+          }
+
+          if (minStart > maxStart) continue;
+
+          const start = randInt(minStart, maxStart);
+          const missingIdx = Math.random() < 0.72 ? 4 : randInt(2, 3);
+          const key = `${step}:${start}:${missingIdx}`;
+          if (usedKeys.has(key)) continue;
+
+          const seq = [];
+          for (let i = 0; i < 5; i++) {
+            seq.push(start + i * step);
+          }
+          const correct = seq[missingIdx];
+
+          /* Double-check 11..99 bounds */
+          if (seq[0] < 11 || seq[0] > 99 || seq[4] < 11 || seq[4] > 99) continue;
+
+          /* Generate 3 distinct plausible distractors within 11..99, excluding numbers already in seq */
+          const seqSet = new Set(seq);
+          const candidates = [
+            correct + step,
+            correct - step,
+            correct + 1,
+            correct - 1,
+            correct + 2,
+            correct - 2,
+            correct + 3,
+            correct - 3,
+            correct + 5,
+            correct - 5,
+            correct + 10,
+            correct - 10,
+            correct + (step > 0 ? -Math.abs(step) * 2 : Math.abs(step) * 2)
+          ];
+
+          const optionSet = new Set([correct]);
+          const shuffledCandidates = shuffle(candidates);
+          for (let c = 0; c < shuffledCandidates.length && optionSet.size < 4; c++) {
+            const val = shuffledCandidates[c];
+            if (val >= 11 && val <= 99 && !optionSet.has(val) && !seqSet.has(val)) {
+              optionSet.add(val);
+            }
+          }
+
+          let safety = 0;
+          while (optionSet.size < 4 && safety < 80) {
+            safety++;
+            const fallback = randInt(11, 99);
+            if (!optionSet.has(fallback) && !seqSet.has(fallback)) optionSet.add(fallback);
+          }
+
+          if (optionSet.size < 4) continue;
+
+          usedKeys.add(key);
+          const absStep = Math.abs(step);
+          const stepWordMap = { 1: `1'er`, 2: `2'şer`, 3: `3'er`, 4: `4'er`, 5: `5'er`, 10: `10'ar` };
+          const stepWord = stepWordMap[absStep] || `${absStep}`;
+          const directionText = step > 0 ? `${stepWord} artıyor` : `${stepWord} azalıyor`;
+          const signLabel = step > 0 ? `+${absStep}` : `−${absStep}`;
+
+          return {
+            type: `number`,
+            seq: seq,
+            missingIdx: missingIdx,
+            correct: correct,
+            options: shuffle(Array.from(optionSet)),
+            hintText: `Kural: Sayılar ${directionText} (${signLabel})`
+          };
+        }
+
+        /* Deterministic safe fallback */
+        return {
+          type: `number`,
+          seq: [15, 18, 21, 24, 27],
+          missingIdx: 4,
+          correct: 27,
+          options: shuffle([27, 25, 29, 30]),
+          hintText: `Kural: Sayılar 3'er artıyor (+3)`
+        };
+      }
+
+      /* Visual Shape Pattern Question Generator */
+      function generateShapeQuestions(count) {
+        const templates = [
+          {
+            name: `ABAB`,
+            build: function (shapes) {
+              const A = shapes[0], B = shapes[1];
+              return { seq: [A, B, A, B, A, B], missingIdx: 5, rule: `${A.label} - ${B.label}` };
+            }
+          },
+          {
+            name: `AABAAB`,
+            build: function (shapes) {
+              const A = shapes[0], B = shapes[1];
+              return { seq: [A, A, B, A, A, B], missingIdx: 5, rule: `${A.label} - ${A.label} - ${B.label}` };
+            }
+          },
+          {
+            name: `ABCABC`,
+            build: function (shapes) {
+              const A = shapes[0], B = shapes[1], C = shapes[2];
+              return { seq: [A, B, C, A, B, C], missingIdx: 5, rule: `${A.label} - ${B.label} - ${C.label}` };
+            }
+          },
+          {
+            name: `ABBABB`,
+            build: function (shapes) {
+              const A = shapes[0], B = shapes[1];
+              return { seq: [A, B, B, A, B, B], missingIdx: 5, rule: `${A.label} - ${B.label} - ${B.label}` };
+            }
+          },
+          {
+            name: `AABBAAB`,
+            build: function (shapes) {
+              const A = shapes[0], B = shapes[1];
+              return { seq: [A, A, B, B, A, A, B], missingIdx: 6, rule: `${A.label} - ${A.label} - ${B.label} - ${B.label}` };
+            }
+          }
+        ];
+
+        const chosenTemplates = shuffle(templates).slice(0, count);
+        return chosenTemplates.map(function (tpl) {
+          const pickedShapes = shuffle(SHAPE_CATALOG);
+          const built = tpl.build(pickedShapes);
+          const correctShape = built.seq[built.missingIdx];
+
+          const optionShapes = [correctShape];
+          const optionIds = new Set([correctShape.id]);
+
+          /* Prioritize including other shapes present in the sequence as distractors */
+          for (let i = 0; i < built.seq.length && optionShapes.length < 4; i++) {
+            const s = built.seq[i];
+            if (!optionIds.has(s.id)) {
+              optionIds.add(s.id);
+              optionShapes.push(s);
+            }
+          }
+          for (let i = 0; i < pickedShapes.length && optionShapes.length < 4; i++) {
+            const s = pickedShapes[i];
+            if (!optionIds.has(s.id)) {
+              optionIds.add(s.id);
+              optionShapes.push(s);
+            }
+          }
+
+          return {
+            type: `shape`,
+            seq: built.seq,
+            missingIdx: built.missingIdx,
+            correct: correctShape,
+            options: shuffle(optionShapes),
+            hintText: `Örüntü kuralı: ${built.rule}`
+          };
+        });
+      }
+
+      /* Build 20 Randomized Questions (15 Number + 5 Shape, interleaved per 4-question block) */
+      function buildRoundQuestions() {
+        const usedKeys = new Set();
+        const numberQs = [];
+        for (let i = 0; i < 15; i++) {
+          const sign = i % 2 === 0 ? `pos` : `neg`;
+          numberQs.push(generateNumberQuestion(sign, usedKeys));
+        }
+        const shuffledNumbers = shuffle(numberQs);
+        const shapeQs = generateShapeQuestions(5);
+
+        const round = [];
+        let numPtr = 0;
+        for (let block = 0; block < 5; block++) {
+          const blockItems = [
+            shuffledNumbers[numPtr++],
+            shuffledNumbers[numPtr++],
+            shuffledNumbers[numPtr++],
+            shapeQs[block]
+          ];
+          const mixedBlock = shuffle(blockItems);
+          for (let k = 0; k < mixedBlock.length; k++) {
+            round.push(mixedBlock[k]);
+          }
+        }
+        return round;
+      }
+
+      /* Screen Management */
+      function showScreen(screenId) {
+        const screens = document.querySelectorAll(`.screen`);
+        for (let i = 0; i < screens.length; i++) {
+          screens[i].classList.remove(`active`);
+        }
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add(`active`);
+      }
+
+      /* Render Current Question */
+      function renderQuestion() {
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = null;
+        }
+        state.locked = false;
+
+        const q = state.questions[state.currentIndex];
+        const qNum = state.currentIndex + 1;
+
+        const counterEl = document.getElementById(`hud-q-counter`);
+        if (counterEl) counterEl.textContent = `Soru ${qNum} / ${TOTAL_QUESTIONS}`;
+
+        const fillEl = document.getElementById(`hud-progress-fill`);
+        if (fillEl) fillEl.style.width = `${(qNum / TOTAL_QUESTIONS) * 100}%`;
+
+        const scoreEl = document.getElementById(`hud-score`);
+        if (scoreEl) scoreEl.textContent = `Puan: ${state.score}`;
+
+        const chipEl = document.getElementById(`q-type-chip`);
+        const promptEl = document.getElementById(`q-prompt`);
+        if (q.type === `number`) {
+          if (chipEl) {
+            chipEl.textContent = `🔢 Sayı Örüntüsü`;
+            chipEl.classList.remove(`shape-mode`);
+          }
+          if (promptEl) {
+            promptEl.textContent = `Soru işareti (?) yerine hangi sayı gelmeli?`;
+          }
+        } else {
+          if (chipEl) {
+            chipEl.textContent = `⭐ Şekil Örüntüsü`;
+            chipEl.classList.add(`shape-mode`);
+          }
+          if (promptEl) {
+            promptEl.textContent = `Örüntüye göre soru işareti (?) yerine hangi şekil gelmeli?`;
+          }
+        }
+
+        /* Render Sequence Tiles */
+        const seqRow = document.getElementById(`sequence-row`);
+        if (seqRow) {
+          seqRow.innerHTML = ``;
+          for (let i = 0; i < q.seq.length; i++) {
+            if (i > 0) {
+              const conn = document.createElement(`span`);
+              conn.className = `seq-connector`;
+              conn.setAttribute(`aria-hidden`, `true`);
+              conn.textContent = `›`;
+              seqRow.appendChild(conn);
+            }
+
+            const tile = document.createElement(`div`);
+            tile.className = q.type === `shape` ? `seq-tile shape-tile` : `seq-tile`;
+
+            if (i === q.missingIdx) {
+              tile.id = `mystery-tile`;
+              tile.classList.add(`mystery`);
+              tile.setAttribute(`aria-label`, `Eksik eleman`);
+              tile.textContent = `?`;
+            } else if (q.type === `number`) {
+              tile.textContent = String(q.seq[i]);
+            } else {
+              tile.setAttribute(`aria-label`, q.seq[i].label);
+              tile.innerHTML = q.seq[i].svg;
+            }
+            seqRow.appendChild(tile);
+          }
+        }
+
+        /* Render 4 Option Buttons */
+        const optionsGrid = document.getElementById(`options-grid`);
+        if (optionsGrid) {
+          optionsGrid.innerHTML = ``;
+          for (let i = 0; i < q.options.length; i++) {
+            const opt = q.options[i];
+            const btn = document.createElement(`button`);
+            btn.type = `button`;
+            btn.className = `option-btn`;
+            btn.dataset.index = String(i);
+
+            const isCorrectOpt = q.type === `number`
+              ? opt === q.correct
+              : opt.id === q.correct.id;
+            btn.dataset.correct = isCorrectOpt ? `true` : `false`;
+
+            const letterSpan = document.createElement(`span`);
+            letterSpan.className = `option-letter`;
+            letterSpan.textContent = OPTION_LETTERS[i];
+
+            const valSpan = document.createElement(`span`);
+            valSpan.className = `option-value`;
+            if (q.type === `number`) {
+              valSpan.textContent = String(opt);
+              btn.setAttribute(`aria-label`, `${OPTION_LETTERS[i]} seçeneği: ${opt}`);
+            } else {
+              valSpan.innerHTML = opt.svg;
+              btn.setAttribute(`aria-label`, `${OPTION_LETTERS[i]} seçeneği: ${opt.label}`);
+            }
+
+            btn.appendChild(letterSpan);
+            btn.appendChild(valSpan);
+            btn.addEventListener(`click`, function () {
+              handleAnswer(btn, opt);
+            });
+            optionsGrid.appendChild(btn);
+          }
+        }
+
+        /* Reset Feedback Bar */
+        const fbBar = document.getElementById(`feedback-bar`);
+        const fbMsg = document.getElementById(`feedback-msg`);
+        const nextBtn = document.getElementById(`btn-next`);
+        if (fbBar) {
+          fbBar.classList.remove(`is-correct`, `is-wrong`);
+        }
+        if (fbMsg) {
+          fbMsg.textContent = `Doğru seçeneğe dokun!`;
+        }
+        if (nextBtn) {
+          nextBtn.classList.remove(`visible`);
+        }
+      }
+
+      /* Handle User Answer */
+      function handleAnswer(selectedBtn, chosenOpt) {
+        if (state.locked) return;
+        state.locked = true;
+        ensureAudio();
+
+        const q = state.questions[state.currentIndex];
+        const isCorrect = q.type === `number`
+          ? chosenOpt === q.correct
+          : chosenOpt.id === q.correct.id;
+
+        const allBtns = document.querySelectorAll(`#options-grid .option-btn`);
+        for (let i = 0; i < allBtns.length; i++) {
+          allBtns[i].disabled = true;
+          if (allBtns[i].dataset.correct === `true`) {
+            allBtns[i].classList.add(`is-correct`);
+          }
+        }
+
+        /* Reveal mystery tile in sequence */
+        const mysteryTile = document.getElementById(`mystery-tile`);
+        if (mysteryTile) {
+          mysteryTile.classList.remove(`mystery`);
+          mysteryTile.classList.add(`revealed`);
+          if (q.type === `number`) {
+            mysteryTile.textContent = String(q.correct);
+          } else {
+            mysteryTile.innerHTML = q.correct.svg;
+            mysteryTile.setAttribute(`aria-label`, q.correct.label);
+          }
+        }
+
+        const fbBar = document.getElementById(`feedback-bar`);
+        const fbMsg = document.getElementById(`feedback-msg`);
+        const nextBtn = document.getElementById(`btn-next`);
+
+        if (isCorrect) {
+          state.score += POINTS_PER_QUESTION;
+          state.correctCount += 1;
+
+          const scoreEl = document.getElementById(`hud-score`);
+          if (scoreEl) scoreEl.textContent = `Puan: ${state.score}`;
+
+          playCorrectSound();
+
+          const praise = PRAISE_WORDS[randInt(0, PRAISE_WORDS.length - 1)];
+          if (fbBar) fbBar.classList.add(`is-correct`);
+          if (fbMsg) fbMsg.textContent = `✓ ${praise} +${POINTS_PER_QUESTION} Puan (${q.hintText})`;
+
+          state.autoTimer = setTimeout(function () {
+            advanceQuestion();
+          }, AUTO_ADVANCE_MS);
+        } else {
+          state.wrongCount += 1;
+          selectedBtn.classList.add(`is-wrong`);
+          playWrongSound();
+
+          const correctLabel = q.type === `number` ? String(q.correct) : q.correct.label;
+          if (fbBar) fbBar.classList.add(`is-wrong`);
+          if (fbMsg) fbMsg.textContent = `Doğru cevap: ${correctLabel} • ${q.hintText}`;
+          if (nextBtn) {
+            nextBtn.classList.add(`visible`);
+            nextBtn.focus();
+          }
+        }
+      }
+
+      function advanceQuestion() {
+        if (state.currentIndex + 1 < TOTAL_QUESTIONS) {
+          state.currentIndex += 1;
+          renderQuestion();
+        } else {
+          finishGame();
+        }
+      }
+
+      async function persistBestScore() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          try {
+            await window.notebookAppApi.setAppState({
+              bestScore: state.bestScore,
+              lastScore: state.score
+            });
+          } catch (e) {
+            /* Ignore persistence error */
+          }
+        }
+      }
+
+      function finishGame() {
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+        }
+        persistBestScore();
+        playVictorySound();
+
+        const endTitle = document.getElementById(`end-title`);
+        const endSub = document.getElementById(`end-subtitle`);
+        const endScoreNum = document.getElementById(`end-score-num`);
+        const endCorrect = document.getElementById(`end-correct-val`);
+        const endWrong = document.getElementById(`end-wrong-val`);
+        const endBest = document.getElementById(`end-best-val`);
+
+        if (endScoreNum) endScoreNum.textContent = String(state.score);
+        if (endCorrect) endCorrect.textContent = `${state.correctCount} / ${TOTAL_QUESTIONS}`;
+        if (endWrong) endWrong.textContent = `${state.wrongCount} / ${TOTAL_QUESTIONS}`;
+        if (endBest) endBest.textContent = `${state.bestScore}`;
+
+        if (endTitle && endSub) {
+          if (state.score >= 90) {
+            endTitle.innerHTML = `Kış <em>Şampiyonu</em> Oldun!`;
+            endSub.textContent = `Muhteşem! Neredeyse bütün örüntüleri doğru bildin!`;
+          } else if (state.score >= 70) {
+            endTitle.innerHTML = `<em>Harika</em> İş Çıkardın!`;
+            endSub.textContent = `Çok başarılısın! Bir sonraki oyunda 100 puana ulaşabilirsin!`;
+          } else if (state.score >= 50) {
+            endTitle.innerHTML = `<em>Güzel</em> Çaba!`;
+            endSub.textContent = `İyi gidiyorsun! Tekrar oynayarak hızla ustalaşabilirsin!`;
+          } else {
+            endTitle.innerHTML = `<em>Devam</em> Et!`;
+            endSub.textContent = `Örüntü kurallarına dikkat ederek tekrar dene, çok daha iyi olacak!`;
+          }
+        }
+
+        updateStartBestBadge();
+        showScreen(`screen-end`);
+      }
+
+      function updateStartBestBadge() {
+        const pill = document.getElementById(`best-score-pill`);
+        const val = document.getElementById(`start-best-val`);
+        if (pill && val && state.bestScore > 0) {
+          val.textContent = String(state.bestScore);
+          pill.hidden = false;
+        }
+      }
+
+      function beginNewRound() {
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = null;
+        }
+        state.questions = buildRoundQuestions();
+        state.currentIndex = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.wrongCount = 0;
+        state.locked = false;
+
+        showScreen(`screen-game`);
+        renderQuestion();
+      }
+
+      /* Global Hoisted Handler Functions for HTML onclick */
+      window.startGame = function startGame() {
+        ensureAudio();
+        playWelcomeSound();
+        beginNewRound();
+      };
+
+      window.nextQuestion = function nextQuestion() {
+        ensureAudio();
+        advanceQuestion();
+      };
+
+      window.replayGame = function replayGame() {
+        ensureAudio();
+        playWelcomeSound();
+        beginNewRound();
+      };
+
+      window.toggleSound = function toggleSound() {
+        ensureAudio();
+        state.soundEnabled = !state.soundEnabled;
+        const btn = document.getElementById(`btn-sound`);
+        const icon = document.getElementById(`sound-icon`);
+        const label = document.getElementById(`sound-label`);
+        if (btn) btn.setAttribute(`aria-pressed`, state.soundEnabled ? `true` : `false`);
+        if (icon) icon.textContent = state.soundEnabled ? `🔊` : `🔇`;
+        if (label) label.textContent = state.soundEnabled ? `Ses Açık` : `Sessiz`;
+        if (state.soundEnabled) {
+          playTone(659.25, 0, 0.1, `sine`, 0.12);
+        }
+      };
+
+      /* Keyboard Shortcuts (1-4 or A-D for options, Enter/Space for Next) */
+      document.addEventListener(`keydown`, function (e) {
+        const gameScreen = document.getElementById(`screen-game`);
+        if (!gameScreen || !gameScreen.classList.contains(`active`)) return;
+
+        const key = e.key.toLowerCase();
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (key in keyMap && !state.locked) {
+          const idx = keyMap[key];
+          const btn = document.querySelector(`#options-grid .option-btn[data-index="${idx}"]`);
+          if (btn) btn.click();
+        } else if ((e.key === `Enter` || e.key === ` `) && state.locked) {
+          const nextBtn = document.getElementById(`btn-next`);
+          if (nextBtn && nextBtn.classList.contains(`visible`)) {
+            e.preventDefault();
+            window.nextQuestion();
+          }
+        }
+      });
+
+      /* Animated Falling Snow Background (Canvas, single RAF loop, prefers-reduced-motion aware) */
+      function initSnowfall() {
+        const canvas = document.getElementById(`snow-canvas`);
+        if (!canvas) return;
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        const reducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+        let animId = null;
+
+        function createFlakes() {
+          const count = Math.min(75, Math.max(32, Math.floor((width * height) / 14000)));
+          flakes = [];
+          for (let i = 0; i < count; i++) {
+            flakes.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: 2 + Math.random() * 4.5,
+              vy: 0.45 + Math.random() * 1.15,
+              vx: -0.35 + Math.random() * 0.7,
+              wobble: Math.random() * Math.PI * 2,
+              alpha: 0.45 + Math.random() * 0.5
+            });
+          }
+        }
+
+        function resize() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width;
+          canvas.height = height;
+          createFlakes();
+        }
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            if (!reducedMotion) {
+              f.wobble += 0.015;
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(f.wobble) * 0.35;
+              if (f.y > height + 8) {
+                f.y = -8;
+                f.x = Math.random() * width;
+              }
+              if (f.x > width + 8) f.x = -8;
+              if (f.x < -8) f.x = width + 8;
+            }
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+            ctx.fill();
+          }
+
+          if (!reducedMotion) {
+            animId = requestAnimationFrame(drawFrame);
+          }
+        }
+
+        resize();
+        window.addEventListener(`resize`, resize);
+        if (animId) cancelAnimationFrame(animId);
+        drawFrame();
+      }
+
+      /* Initialization & Host API Integration */
+      async function initApp() {
+        initSnowfall();
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          try {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved.bestScore === `number`) {
+              state.bestScore = saved.bestScore;
+              updateStartBestBadge();
+            }
+          } catch (e) {
+            /* Ignore state load error */
+          }
+        }
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === `loading`) {
+        document.addEventListener(`DOMContentLoaded`, initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
