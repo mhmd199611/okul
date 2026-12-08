@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>فرحة تحرير سوريا - عالم الأطفال التفاعلي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap');
+
+    :root {
+      --syria-green: #007A3D;
+      --syria-red: #CE1126;
+      --syria-black: #18181B;
+      --syria-white: #FFFFFF;
+      --sky-top: #38BDF8;
+      --sky-bottom: #BAE6FD;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #E0F2FE 0%, #F0FDF4 50%, #FEFCE8 100%);
+      color: #1E293B;
+    }
+
+    /* Waving Flag Animation */
+    @keyframes flagWave {
+      0%, 100% { transform: perspective(600px) rotateY(0deg) skewY(0deg); }
+      25% { transform: perspective(600px) rotateY(6deg) skewY(1.2deg); }
+      50% { transform: perspective(600px) rotateY(0deg) skewY(-0.8deg); }
+      75% { transform: perspective(600px) rotateY(-6deg) skewY(1deg); }
+    }
+
+    .flag-wave-box {
+      animation: flagWave 4.2s ease-in-out infinite;
+      transform-origin: right center;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes doveFly {
+      0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translate(-110vw, -120px) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes jasmineFall {
+      0% { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(380px) rotate(360deg); opacity: 0; }
+    }
+
+    .dove-anim {
+      position: absolute;
+      pointer-events: none;
+      animation: doveFly 5.5s linear forwards;
+      z-index: 25;
+    }
+
+    .jasmine-anim {
+      position: absolute;
+      pointer-events: none;
+      animation: jasmineFall 4.5s ease-in forwards;
+      z-index: 25;
+    }
+
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #007A3D, #059669);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 122, 61, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .sticker-item {
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+
+    .sticker-item:active {
+      transform: scale(1.2);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .star-pulse {
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .star-pulse:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/90 text-white px-5 py-3 rounded-2xl shadow-xl text-sm sm:text-base font-bold backdrop-blur-md transition-opacity duration-300 text-center max-w-[90vw]"></div>
+
+  <!-- Header (Ultra-Compact Single Bar on Desktop, Tight Two-Row on Mobile) -->
+  <header class="shrink-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Mini Flag Icon -->
+        <div class="w-8 h-6 sm:w-9 sm:h-6 rounded overflow-hidden shadow-sm border border-slate-200 shrink-0 flex flex-col">
+          <div class="h-1/3 bg-[#007A3D]"></div>
+          <div class="h-1/3 bg-white flex items-center justify-around px-0.5">
+            <span class="text-[#CE1126] text-[7px] leading-none">★</span>
+            <span class="text-[#CE1126] text-[7px] leading-none">★</span>
+            <span class="text-[#CE1126] text-[7px] leading-none">★</span>
+          </div>
+          <div class="h-1/3 bg-[#18181B]"></div>
+        </div>
+        <h1 class="text-sm sm:text-base font-black text-emerald-800 truncate">فرحة تحرير سوريا</h1>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="order-3 lg:order-2 w-full lg:w-auto flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+        <button type="button" data-tab="celebrate" class="tab-btn active px-2 sm:px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 min-h-[30px] sm:min-h-[34px]">
+          <span>🎈</span><span>لوحة الفرح والملصقات</span>
+        </button>
+        <button type="button" data-tab="builder" class="tab-btn px-2 sm:px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 min-h-[30px] sm:min-h-[34px]">
+          <span>🎨</span><span>ركّب ولوّن العلم</span>
+        </button>
+        <button type="button" data-tab="game" class="tab-btn px-2 sm:px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 min-h-[30px] sm:min-h-[34px]">
+          <span>⭐</span><span>لعبة البالونات والنجوم</span>
+        </button>
+        <button type="button" data-tab="map" class="tab-btn px-2 sm:px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 min-h-[30px] sm:min-h-[34px]">
+          <span>🗺️</span><span>خريطة سوريا</span>
+        </button>
+        <button type="button" data-tab="card" class="tab-btn px-2 sm:px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 min-h-[30px] sm:min-h-[34px]">
+          <span>💌</span><span>بطاقة تهنئة باسمك</span>
+        </button>
+      </nav>
+
+      <div class="order-2 lg:order-3 flex items-center gap-1.5 shrink-0">
+        <button id="soundToggleBtn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] sm:text-xs font-bold transition min-h-[32px]">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden xl:inline" id="soundLabel">الصوت شغّال</span>
+        </button>
+        <button id="quickCelebrateBtn" type="button" class="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition active:scale-95 min-h-[32px]">
+          <span>🎉</span>
+          <span>احتفال!</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-h-0 flex flex-col overflow-hidden max-w-7xl w-full mx-auto px-2 sm:px-4 py-1.5 sm:py-2.5">
+
+    <!-- TAB 1: Celebration & Stickers -->
+    <section id="tab-celebrate" class="tab-panel h-full min-h-0 flex flex-col md:flex-row gap-2 sm:gap-3 overflow-hidden">
+      <!-- Interactive Sky Stage -->
+      <div id="celebrationStage" class="relative flex-1 min-h-0 w-full rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 select-none">
+        <!-- Sun & Clouds -->
+        <div class="absolute top-4 left-6 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-300 shadow-[0_0_35px_rgba(252,211,77,0.9)] float-slow pointer-events-none"></div>
+        <div class="absolute top-8 right-10 text-4xl sm:text-5xl opacity-80 pointer-events-none float-slow" style="animation-delay: 0.7s;">☁️</div>
+        <div class="absolute top-20 left-1/4 text-3xl sm:text-4xl opacity-70 pointer-events-none float-slow" style="animation-delay: 1.4s;">☁️</div>
+
+        <!-- Fireworks Canvas inside stage -->
+        <canvas id="stageFireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+        <!-- Waving Syrian Flag SVG -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
+          <div class="flex items-end gap-0">
+            <!-- Flagpole -->
+            <div class="w-2.5 sm:w-3.5 h-56 sm:h-72 bg-gradient-to-b from-slate-200 via-slate-400 to-slate-500 rounded-full shadow-md relative">
+              <div class="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-amber-400 border-2 border-amber-200 absolute -top-2.5 -right-1.5 shadow"></div>
+            </div>
+            <!-- Waving Flag -->
+            <div class="flag-wave-box -mr-0.5 mb-20 sm:mb-24 w-56 h-36 sm:w-80 sm:h-52 rounded-l-lg overflow-hidden shadow-2xl border border-black/10">
+              <svg viewBox="0 0 300 200" class="w-full h-full" preserveAspectRatio="none">
+                <rect x="0" y="0" width="300" height="66.7" fill="#007A3D" />
+                <rect x="0" y="66.7" width="300" height="66.7" fill="#FFFFFF" />
+                <rect x="0" y="133.3" width="300" height="66.7" fill="#18181B" />
+                <!-- Three Red 5-Pointed Stars -->
+                <polygon points="75,80 79.4,93.5 93.6,93.5 82.1,101.8 86.5,115.3 75,107 63.5,115.3 67.9,101.8 56.4,93.5 70.6,93.5" fill="#CE1126" />
+                <polygon points="150,80 154.4,93.5 168.6,93.5 157.1,101.8 161.5,115.3 150,107 138.5,115.3 142.9,101.8 131.4,93.5 145.6,93.5" fill="#CE1126" />
+                <polygon points="225,80 229.4,93.5 243.6,93.5 232.1,101.8 236.5,115.3 225,107 213.5,115.3 217.9,101.8 206.4,93.5 220.6,93.5" fill="#CE1126" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stickers Layer -->
+        <div id="stickersLayer" class="absolute inset-0 z-20"></div>
+
+        <!-- Hint Badge -->
+        <div class="absolute bottom-3 right-3 z-30 bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-slate-700 shadow-sm pointer-events-none">
+          اختر ملصقاً من الأسفل ثم اضغط في السماء لإضافته!
+        </div>
+      </div>
+
+      <!-- Compact Side Dock (Desktop/Tablet) / Bottom Dock (Mobile) -->
+      <aside class="shrink-0 md:w-52 lg:w-56 flex flex-col gap-1.5 sm:gap-2.5 justify-between overflow-hidden">
+        <!-- Magic Action Buttons -->
+        <div class="grid grid-cols-4 md:grid-cols-1 gap-1.5 sm:gap-2">
+          <button id="btnFireworks" type="button" class="flex items-center justify-center md:justify-start gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white font-extrabold text-[11px] sm:text-sm shadow-sm hover:brightness-110 active:scale-95 transition min-h-[36px] sm:min-h-[40px]">
+            <span class="text-sm sm:text-lg">🎆</span><span class="truncate">مفرقعات</span>
+          </button>
+          <button id="btnDoves" type="button" class="flex items-center justify-center md:justify-start gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-[11px] sm:text-sm shadow-sm hover:brightness-110 active:scale-95 transition min-h-[36px] sm:min-h-[40px]">
+            <span class="text-sm sm:text-lg">🕊️</span><span class="truncate">حمام السلام</span>
+          </button>
+          <button id="btnJasmine" type="button" class="flex items-center justify-center md:justify-start gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-br from-emerald-500 to-green-700 text-white font-extrabold text-[11px] sm:text-sm shadow-sm hover:brightness-110 active:scale-95 transition min-h-[36px] sm:min-h-[40px]">
+            <span class="text-sm sm:text-lg">🌸</span><span class="truncate">نثر الياسمين</span>
+          </button>
+          <button id="btnMelody" type="button" class="flex items-center justify-center md:justify-start gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-extrabold text-[11px] sm:text-sm shadow-sm hover:brightness-110 active:scale-95 transition min-h-[36px] sm:min-h-[40px]">
+            <span class="text-sm sm:text-lg">🎵</span><span class="truncate">نغمة الفرح</span>
+          </button>
+        </div>
+
+        <!-- Sticker Picker Bar -->
+        <div class="bg-white rounded-2xl p-2 sm:p-3 shadow-sm border border-emerald-100 flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <h2 class="text-[11px] sm:text-xs font-extrabold text-slate-800 flex items-center gap-1">
+              <span>✨</span><span>ملصقات</span>
+            </h2>
+            <div class="flex items-center gap-1">
+              <button id="btnClearStickers" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] sm:text-[11px] font-bold transition">مسح الملصقات</button>
+              <button id="btnSaveScene" type="button" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] sm:text-[11px] font-bold shadow-sm transition">حفظ اللوحة كصورة 📸</button>
+            </div>
+          </div>
+          <div id="stickerPalette" class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: Flag Builder & Coloring -->
+    <section id="tab-builder" class="tab-panel hidden h-full min-h-0 flex flex-col overflow-hidden">
+      <div class="bg-white rounded-3xl p-3 sm:p-5 shadow-sm border border-emerald-100 h-full min-h-0 flex flex-col justify-between overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">ركّب ولوّن علم سوريا</h2>
+            <p class="text-xs sm:text-sm text-slate-500">اختر وضع اللعب المناسب لك: تركيب الأجزاء أو التلوين الحر!</p>
+          </div>
+          <div class="flex bg-slate-100 p-1 rounded-2xl gap-1">
+            <button id="modeAssembleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition min-h-[38px]">🧩 تركيب العلم</button>
+            <button id="modeColorBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition min-h-[38px]">🖌️ تلوين العلم</button>
+          </div>
+        </div>
+
+        <!-- Submode A: Assemble the Flag -->
+        <div id="assemblePanel" class="flex-1 min-h-0 flex flex-col justify-evenly gap-2 overflow-hidden">
+          <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 text-center text-xs sm:text-sm font-bold text-sky-800">
+            <span id="assembleInstruction">اضغط على قطعة من الأسفل ثم اضغط على مكانها الصحيح في العلم!</span>
+          </div>
+
+          <!-- Flag Target Outline -->
+          <div class="w-full max-w-md mx-auto">
+            <div class="w-full rounded-2xl overflow-hidden border-4 border-dashed border-slate-300 shadow-inner bg-slate-50">
+              <div data-slot="top" class="assemble-slot h-12 sm:h-16 border-b-2 border-dashed border-slate-300 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-400 cursor-pointer transition-colors hover:bg-slate-100">
+                الشريط العلوي (الأخضر)
+              </div>
+              <div data-slot="middle" class="assemble-slot h-12 sm:h-16 border-b-2 border-dashed border-slate-300 flex items-center justify-around px-4 text-xs sm:text-sm font-bold text-slate-400 cursor-pointer transition-colors hover:bg-slate-100 relative">
+                <span class="slot-label">الشريط الأوسط (الأبيض)</span>
+                <div id="starsTargetRow" class="hidden absolute inset-0 flex items-center justify-around px-6">
+                  <button type="button" data-star-slot="0" class="star-slot w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-dashed border-rose-300 flex items-center justify-center text-rose-300 text-xl sm:text-2xl hover:bg-rose-50 transition">☆</button>
+                  <button type="button" data-star-slot="1" class="star-slot w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-dashed border-rose-300 flex items-center justify-center text-rose-300 text-xl sm:text-2xl hover:bg-rose-50 transition">☆</button>
+                  <button type="button" data-star-slot="2" class="star-slot w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-dashed border-rose-300 flex items-center justify-center text-rose-300 text-xl sm:text-2xl hover:bg-rose-50 transition">☆</button>
+                </div>
+              </div>
+              <div data-slot="bottom" class="assemble-slot h-12 sm:h-16 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-400 cursor-pointer transition-colors hover:bg-slate-100">
+                الشريط السفلي (الأسود)
+              </div>
+            </div>
+          </div>
+
+          <!-- Pieces Tray -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2" id="assemblePiecesTray">
+            <button type="button" data-piece="top" class="piece-btn px-4 py-2.5 rounded-2xl bg-[#007A3D] text-white font-bold text-xs sm:text-sm shadow-md hover:scale-105 transition min-h-[44px]">🟩 الشريط الأخضر</button>
+            <button type="button" data-piece="middle" class="piece-btn px-4 py-2.5 rounded-2xl bg-white text-slate-800 border-2 border-slate-300 font-bold text-xs sm:text-sm shadow-md hover:scale-105 transition min-h-[44px]">⬜ الشريط الأبيض</button>
+            <button type="button" data-piece="bottom" class="piece-btn px-4 py-2.5 rounded-2xl bg-[#18181B] text-white font-bold text-xs sm:text-sm shadow-md hover:scale-105 transition min-h-[44px]">⬛ الشريط الأسود</button>
+            <button type="button" data-piece="star" class="piece-btn px-4 py-2.5 rounded-2xl bg-rose-50 text-[#CE1126] border-2 border-rose-200 font-bold text-xs sm:text-sm shadow-md hover:scale-105 transition min-h-[44px]">★ نجمة حمراء (<span id="starsLeftCount">3</span>)</button>
+          </div>
+
+          <div class="text-center">
+            <button id="resetAssembleBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition min-h-[40px]">إعادة التركيب 🔄</button>
+          </div>
+        </div>
+
+        <!-- Submode B: Color the Flag -->
+        <div id="colorPanel" class="hidden flex-1 min-h-0 flex flex-col justify-evenly gap-2 overflow-hidden">
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3 text-center text-xs sm:text-sm font-bold text-amber-800">
+            اختر لوناً من الفرشاة ثم اضغط على أي جزء من العلم لتلوينه!
+          </div>
+
+          <!-- Color Brush Palette -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5" id="brushPalette">
+            <button type="button" data-color="#007A3D" class="brush-btn w-11 h-11 rounded-full bg-[#007A3D] border-4 border-amber-400 shadow-md transition transform scale-110" title="أخضر"></button>
+            <button type="button" data-color="#FFFFFF" class="brush-btn w-11 h-11 rounded-full bg-white border-4 border-slate-300 shadow-md transition" title="أبيض"></button>
+            <button type="button" data-color="#18181B" class="brush-btn w-11 h-11 rounded-full bg-[#18181B] border-4 border-slate-300 shadow-md transition" title="أسود"></button>
+            <button type="button" data-color="#CE1126" class="brush-btn w-11 h-11 rounded-full bg-[#CE1126] border-4 border-slate-300 shadow-md transition" title="أحمر"></button>
+            <button type="button" data-color="#F59E0B" class="brush-btn w-11 h-11 rounded-full bg-amber-500 border-4 border-slate-300 shadow-md transition" title="ذهبي"></button>
+            <button type="button" data-color="#0EA5E9" class="brush-btn w-11 h-11 rounded-full bg-sky-500 border-4 border-slate-300 shadow-md transition" title="سماوي"></button>
+          </div>
+
+          <!-- Interactive SVG Coloring Canvas -->
+          <div class="max-w-md mx-auto">
+            <svg id="coloringFlagSvg" viewBox="0 0 300 200" class="w-full max-h-[28dvh] h-auto rounded-2xl shadow-lg border-4 border-slate-300 cursor-pointer bg-white">
+              <rect id="color-top" x="0" y="0" width="300" height="66.7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect id="color-mid" x="0" y="66.7" width="300" height="66.7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect id="color-bot" x="0" y="133.3" width="300" height="66.7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
+              <polygon id="color-s1" points="75,78 79.8,92.8 95.3,92.8 82.8,101.9 87.5,116.7 75,107.6 62.5,116.7 67.2,101.9 54.7,92.8 70.2,92.8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5" />
+              <polygon id="color-s2" points="150,78 154.8,92.8 170.3,92.8 157.8,101.9 162.5,116.7 150,107.6 137.5,116.7 142.2,101.9 129.7,92.8 145.2,92.8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5" />
+              <polygon id="color-s3" points="225,78 229.8,92.8 245.3,92.8 232.8,101.9 237.5,116.7 225,107.6 212.5,116.7 217.2,101.9 204.7,92.8 220.2,92.8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="checkColorBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition active:scale-95 min-h-[44px]">تحقق من ألوان العلم ✅</button>
+            <button id="resetColorBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition min-h-[44px]">مسح التلوين 🔄</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Balloon & Star Catching Game -->
+    <section id="tab-game" class="tab-panel hidden h-full min-h-0 flex flex-col overflow-hidden">
+      <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-emerald-100 h-full min-h-0 flex flex-col gap-2 sm:gap-3 overflow-hidden">
+        <!-- Game HUD -->
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-2xl px-3 py-2 border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-5">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-700">
+              النقاط: <span id="gameScore" class="text-emerald-600 text-sm sm:text-lg">0</span>
+            </div>
+            <div class="flex items-center gap-0.5 sm:gap-1 text-xs sm:text-sm font-extrabold text-slate-700">
+              <span>الهدف:</span>
+              <span id="gameStar1" class="text-base sm:text-xl text-slate-300">★</span>
+              <span id="gameStar2" class="text-base sm:text-xl text-slate-300">★</span>
+              <span id="gameStar3" class="text-base sm:text-xl text-slate-300">★</span>
+              <span id="gameStar4" class="text-base sm:text-xl text-slate-300">★</span>
+              <span id="gameStar5" class="text-base sm:text-xl text-slate-300">★</span>
+            </div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-700 bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+              ⏳ <span id="gameTimer" class="text-sky-600">45</span> ث
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="gameStartBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition min-h-[36px]">ابدأ اللعب ▶️</button>
+            <button id="gamePauseBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition min-h-[36px]">إيقاف مؤقت ⏸️</button>
+            <button id="gameRestartBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition min-h-[36px]">إعادة 🔄</button>
+          </div>
+        </div>
+
+        <!-- Game Canvas Container -->
+        <div id="gameCanvasWrapper" class="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border-2 border-sky-200 bg-gradient-to-b from-sky-400 to-sky-100 select-none touch-none">
+          <canvas id="balloonGameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+          <div id="gameOverlay" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center text-white">
+            <div id="gameOverlayIcon" class="text-4xl sm:text-5xl mb-2">🎈⭐</div>
+            <h3 id="gameOverlayTitle" class="text-lg sm:text-2xl font-black mb-1">مهمة النجوم الخمس!</h3>
+            <p id="gameOverlayDesc" class="text-xs sm:text-sm text-sky-100 max-w-sm mb-4">اجمع 5 نجوم حمر خلال 45 ثانية للفوز باحتفال السماء، والبالونات تمنحك نقاطاً إضافية!</p>
+            <button id="gameOverlayStartBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm sm:text-base shadow-lg transition active:scale-95 min-h-[44px]">انطلق الآن 🚀</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Syria Map & Governorate Liberation Order -->
+    <section id="tab-map" class="tab-panel hidden h-full min-h-0 flex flex-col overflow-hidden">
+      <div class="bg-white rounded-3xl p-2.5 sm:p-4 shadow-sm border border-emerald-100 h-full min-h-0 flex flex-col md:flex-row gap-2.5 sm:gap-4 overflow-hidden">
+        <!-- Map Container (Largest Part) -->
+        <div class="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-emerald-50 border-2 border-emerald-100 flex items-center justify-center overflow-hidden">
+          <svg id="syriaMapSvg" viewBox="0 0 600 420" class="w-full h-full select-none"></svg>
+          <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-xl border border-emerald-100 shadow-sm text-[10px] sm:text-xs font-extrabold text-emerald-800 pointer-events-none">
+            خريطة محافظات سوريا وترتيب تحريرها (1 - 14)
+          </div>
+        </div>
+
+        <!-- Side / Bottom Info & Controls -->
+        <aside class="shrink-0 md:w-64 lg:w-72 flex flex-col justify-between gap-2 overflow-hidden">
+          <!-- Selected Governorate Card -->
+          <div class="rounded-2xl p-2.5 sm:p-3 bg-gradient-to-br from-emerald-50 to-sky-50 border border-emerald-200">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="mapSelectedOrder" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">المحافظة رقم 9</span>
+              <span id="mapSelectedDate" class="text-[11px] font-bold text-rose-600" dir="ltr">2024/12/08</span>
+            </div>
+            <h3 id="mapSelectedName" class="text-sm sm:text-base font-black text-slate-900">دمشق</h3>
+            <p id="mapSelectedNote" class="text-[11px] sm:text-xs text-slate-600 font-medium leading-snug mt-0.5">
+              فجر التحرير وإعلان انتصار سوريا الحرة.
+            </p>
+          </div>
+
+          <!-- Play Sequence Button -->
+          <button id="playMapSequenceBtn" type="button" class="shrink-0 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95 min-h-[38px]">
+            تشغيل ترتيب التحرير بالترتيب ▶️
+          </button>
+
+          <!-- Compact 14 Governorates Grid (No Scrollbar) -->
+          <div id="govButtonsGrid" class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-2 gap-1 sm:gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 5: Personalized Greeting Card -->
+    <section id="tab-card" class="tab-panel hidden h-full min-h-0 flex flex-col overflow-hidden">
+      <div class="bg-white rounded-3xl p-3 sm:p-5 shadow-sm border border-emerald-100 h-full min-h-0 flex flex-col justify-center overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 sm:gap-5 items-center overflow-hidden">
+          <!-- Controls -->
+          <div class="lg:col-span-2 space-y-4">
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">اصنع بطاقة تهنئة باسمك</h2>
+
+            <div>
+              <label for="childNameInput" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">اكتب اسمك الجميل:</label>
+              <input id="childNameInput" type="text" maxlength="30" placeholder="مثال: شام، كريم، ليان..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm sm:text-base font-bold" />
+            </div>
+
+            <div>
+              <label for="cardMessageSelect" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">اختر عبارة التهنئة:</label>
+              <select id="cardMessageSelect" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-bold bg-white">
+                <option value="كل الفرح والحب لسوريا الحرة">كل الفرح والحب لسوريا الحرة</option>
+                <option value="مبروك تحرير سوريا، مستقبلنا أجمل">مبروك تحرير سوريا، مستقبلنا أجمل</option>
+                <option value="أحلى تحية من قلب طفل يحب وطنه">أحلى تحية من قلب طفل يحب وطنه</option>
+                <option value="سوريا تبتسم من جديد بالسلام والأمل">سوريا تبتسم من جديد بالسلام والأمل</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">لون إطار البطاقة:</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-theme="emerald" class="card-theme-btn flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm min-h-[40px]">أخضر</button>
+                <button type="button" data-theme="sky" class="card-theme-btn flex-1 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold shadow-sm min-h-[40px]">سماوي</button>
+                <button type="button" data-theme="amber" class="card-theme-btn flex-1 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-sm min-h-[40px]">ذهبي</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="downloadCardBtn" type="button" class="flex-1 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition min-h-[44px]">تحميل البطاقة 📸</button>
+              <button id="copyGreetingBtn" type="button" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition min-h-[44px]">نسخ التهنئة 📋</button>
+            </div>
+          </div>
+
+          <!-- Live Card Preview -->
+          <div class="lg:col-span-3">
+            <div id="greetingCardPreview" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-emerald-50 via-white to-emerald-100 border-4 border-emerald-500 shadow-xl overflow-hidden">
+              <div class="flex justify-center mb-4">
+                <div class="w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden shadow-md border border-slate-200 flex flex-col flag-wave-box">
+                  <div class="h-1/3 bg-[#007A3D]"></div>
+                  <div class="h-1/3 bg-white flex items-center justify-around px-3">
+                    <span class="text-[#CE1126] text-base sm:text-xl leading-none">★</span>
+                    <span class="text-[#CE1126] text-base sm:text-xl leading-none">★</span>
+                    <span class="text-[#CE1126] text-base sm:text-xl leading-none">★</span>
+                  </div>
+                  <div class="h-1/3 bg-[#18181B]"></div>
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-700 mb-1">🌸 تهنئة خاصة بفرحة التحرير 🌸</div>
+              <h3 id="previewChildName" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">بطل سوريا الصغير</h3>
+              <p id="previewCardMessage" class="text-sm sm:text-lg font-bold text-slate-700 max-w-md mx-auto leading-relaxed">
+                كل الفرح والحب لسوريا الحرة!
+              </p>
+              <div class="mt-4 flex items-center justify-center gap-3 text-xl sm:text-2xl">
+                <span>🕊️</span><span>🎉</span><span>⭐</span><span>🎈</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------- Audio Synthesizer (Web Audio API) ----------
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', vol = 0.15) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playHappyChime() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 0.22, 'triangle', 0.18), idx * 95);
+      });
+    }
+
+    function playPopSound() {
+      playTone(440 + Math.random() * 220, 0.09, 'sine', 0.16);
+    }
+
+    function playVictoryMelody() {
+      const melody = [
+        [523.25, 0], [523.25, 160], [659.25, 320], [783.99, 480],
+        [659.25, 660], [783.99, 820], [1046.5, 1000]
+      ];
+      melody.forEach(([f, delay]) => {
+        setTimeout(() => playTone(f, 0.24, 'triangle', 0.18), delay);
+      });
+    }
+
+    // ---------- Toast Helper ----------
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // ---------- Sound Toggle & Quick Celebrate ----------
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    soundToggleBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      soundIcon.textContent = isMuted ? '🔇' : '🔊';
+      soundLabel.textContent = isMuted ? 'الصوت مكتوم' : 'الصوت شغّال';
+      if (!isMuted) playPopSound();
+    });
+
+    function fireGlobalConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 70,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#007A3D', '#FFFFFF', '#CE1126', '#18181B', '#FBBF24']
+        });
+      }
+    }
+
+    document.getElementById('quickCelebrateBtn').addEventListener('click', () => {
+      fireGlobalConfetti();
+      playHappyChime();
+      showToast('تحيا سوريا حرة أبية! 🎉');
+    });
+
+    // ---------- Tab Navigation ----------
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    let activeTab = 'celebrate';
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        activeTab = target;
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tabPanels.forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+
+        if (target === 'game') {
+          resizeGameCanvas();
+        } else {
+          pauseBalloonGame();
+        }
+        if (target === 'celebrate') {
+          resizeStageFireworks();
+        }
+      });
+    });
+
+    // ---------- TAB 1: Celebration Stage, Fireworks, Doves, Jasmine, Stickers ----------
+    const celebrationStage = document.getElementById('celebrationStage');
+    const stageFwCanvas = document.getElementById('stageFireworksCanvas');
+    const stageFwCtx = stageFwCanvas.getContext('2d');
+    const stickersLayer = document.getElementById('stickersLayer');
+    let fwParticles = [];
+    let fwRafId = null;
+
+    function resizeStageFireworks() {
+      const rect = celebrationStage.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        stageFwCanvas.width = rect.width;
+        stageFwCanvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeStageFireworks);
+    resizeStageFireworks();
+
+    function spawnFirework(x, y) {
+      const colors = ['#007A3D', '#CE1126', '#FBBF24', '#FFFFFF', '#38BDF8'];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+        const speed = 1.8 + Math.random() * 4.2;
+        fwParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 2.5 + Math.random() * 3
+        });
+      }
+      if (!fwRafId) animateStageFireworks();
+    }
+
+    function animateStageFireworks() {
+      stageFwCtx.clearRect(0, 0, stageFwCanvas.width, stageFwCanvas.height);
+      fwParticles = fwParticles.filter(p => p.alpha > 0.03);
+      fwParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha *= 0.96;
+        stageFwCtx.globalAlpha = p.alpha;
+        stageFwCtx.fillStyle = p.color;
+        stageFwCtx.beginPath();
+        stageFwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        stageFwCtx.fill();
+      });
+      stageFwCtx.globalAlpha = 1;
+      if (fwParticles.length > 0) {
+        fwRafId = requestAnimationFrame(animateStageFireworks);
+      } else {
+        fwRafId = null;
+      }
+    }
+
+    document.getElementById('btnFireworks').addEventListener('click', () => {
+      resizeStageFireworks();
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          spawnFirework(
+            stageFwCanvas.width * (0.2 + Math.random() * 0.6),
+            stageFwCanvas.height * (0.2 + Math.random() * 0.45)
+          );
+          playPopSound();
+        }, i * 220);
+      }
+      fireGlobalConfetti();
+    });
+
+    document.getElementById('btnDoves').addEventListener('click', () => {
+      playTone(660, 0.18, 'sine', 0.12);
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          const dove = document.createElement('div');
+          dove.className = 'dove-anim text-3xl sm:text-4xl';
+          dove.textContent = '🕊️';
+          dove.style.right = '-40px';
+          dove.style.top = (40 + Math.random() * 180) + 'px';
+          celebrationStage.appendChild(dove);
+          setTimeout(() => dove.remove(), 5600);
+        }, i * 300);
+      }
+    });
+
+    document.getElementById('btnJasmine').addEventListener('click', () => {
+      playHappyChime();
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => {
+          const flower = document.createElement('div');
+          flower.className = 'jasmine-anim text-2xl sm:text-3xl';
+          flower.textContent = i % 2 === 0 ? '🌸' : '🌼';
+          flower.style.left = (5 + Math.random() * 90) + '%';
+          flower.style.top = '-20px';
+          celebrationStage.appendChild(flower);
+          setTimeout(() => flower.remove(), 4600);
+        }, i * 160);
+      }
+    });
+
+    document.getElementById('btnMelody').addEventListener('click', () => {
+      playVictoryMelody();
+      fireGlobalConfetti();
+      showToast('أنشودة الفرح والبهجة! 🎵');
+    });
+
+    // Stickers
+    const availableStickers = ['❤️', '⭐', '🕊️', '🌸', '🎈', '☀️', '🎉', '🦋', '🌟'];
+    let selectedSticker = '❤️';
+    const stickerPalette = document.getElementById('stickerPalette');
+
+    function renderStickerPalette() {
+      stickerPalette.innerHTML = '';
+      availableStickers.forEach(emoji => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = emoji;
+        b.className = `sticker-item shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-xl sm:text-2xl flex items-center justify-center border-2 transition ${
+          selectedSticker === emoji ? 'border-emerald-500 bg-emerald-50 scale-105 shadow-sm' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+        }`;
+        b.addEventListener('click', () => {
+          selectedSticker = emoji;
+          playPopSound();
+          renderStickerPalette();
+        });
+        stickerPalette.appendChild(b);
+      });
+    }
+    renderStickerPalette();
+
+    stickersLayer.addEventListener('click', (e) => {
+      if (e.target !== stickersLayer) return;
+      const rect = stickersLayer.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+      const s = document.createElement('button');
+      s.type = 'button';
+      s.textContent = selectedSticker;
+      s.title = 'اضغط لحذف الملصق';
+      s.className = 'absolute -translate-x-1/2 -translate-y-1/2 text-2xl sm:text-3xl hover:scale-125 transition cursor-pointer select-none drop-shadow';
+      s.style.left = xPct + '%';
+      s.style.top = yPct + '%';
+      s.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        s.remove();
+      });
+      stickersLayer.appendChild(s);
+      playPopSound();
+    });
+
+    document.getElementById('btnClearStickers').addEventListener('click', () => {
+      stickersLayer.innerHTML = '';
+      showToast('تم مسح الملصقات بنجاح');
+    });
+
+    document.getElementById('btnSaveScene').addEventListener('click', () => {
+      const off = document.createElement('canvas');
+      off.width = 900;
+      off.height = 540;
+      const ctx = off.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, off.height);
+      grad.addColorStop(0, '#38BDF8');
+      grad.addColorStop(0.7, '#BAE6FD');
+      grad.addColorStop(1, '#D1FAE5');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, off.width, off.height);
+
+      // Sun
+      ctx.fillStyle = '#FCD34D';
+      ctx.beginPath();
+      ctx.arc(100, 90, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flagpole & Flag
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(610, 120, 12, 340);
+      const fx = 280, fy = 125, fw = 330, fh = 200;
+      ctx.fillStyle = '#007A3D';
+      ctx.fillRect(fx, fy, fw, fh / 3);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(fx, fy + fh / 3, fw, fh / 3);
+      ctx.fillStyle = '#18181B';
+      ctx.fillRect(fx, fy + (2 * fh) / 3, fw, fh / 3);
+
+      // Stars
+      ctx.fillStyle = '#CE1126';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      [fx + fw * 0.25, fx + fw * 0.5, fx + fw * 0.75].forEach(sx => {
+        ctx.fillText('★', sx, fy + fh / 2);
+      });
+
+      // Stickers
+      Array.from(stickersLayer.children).forEach(el => {
+        const lx = (parseFloat(el.style.left) / 100) * off.width;
+        const ly = (parseFloat(el.style.top) / 100) * off.height;
+        ctx.font = '44px sans-serif';
+        ctx.fillText(el.textContent, lx, ly);
+      });
+
+      ctx.fillStyle = '#065F46';
+      ctx.font = 'bold 26px Tajawal, sans-serif';
+      ctx.fillText('فرحة تحرير سوريا', off.width / 2, 495);
+
+      const link = document.createElement('a');
+      link.download = 'syria-celebration.png';
+      link.href = off.toDataURL('image/png');
+      link.click();
+      playHappyChime();
+      showToast('تم حفظ لوحتك الجميلة! 📸');
+    });
+
+    // ---------- TAB 2: Flag Builder & Coloring ----------
+    const modeAssembleBtn = document.getElementById('modeAssembleBtn');
+    const modeColorBtn = document.getElementById('modeColorBtn');
+    const assemblePanel = document.getElementById('assemblePanel');
+    const colorPanel = document.getElementById('colorPanel');
+
+    modeAssembleBtn.addEventListener('click', () => {
+      assemblePanel.classList.remove('hidden');
+      colorPanel.classList.add('hidden');
+      modeAssembleBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+      modeColorBtn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+    });
+
+    modeColorBtn.addEventListener('click', () => {
+      colorPanel.classList.remove('hidden');
+      assemblePanel.classList.add('hidden');
+      modeColorBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+      modeAssembleBtn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+    });
+
+    // Assemble Logic
+    let selectedPiece = null;
+    let assembled = { top: false, middle: false, bottom: false, stars: [false, false, false] };
+    const starsLeftCountEl = document.getElementById('starsLeftCount');
+    const starsTargetRow = document.getElementById('starsTargetRow');
+    const assembleInstruction = document.getElementById('assembleInstruction');
+
+    document.querySelectorAll('.piece-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPiece = btn.dataset.piece;
+        document.querySelectorAll('.piece-btn').forEach(b => b.classList.remove('ring-4', 'ring-amber-400'));
+        btn.classList.add('ring-4', 'ring-amber-400');
+        playPopSound();
+        assembleInstruction.textContent = selectedPiece === 'star'
+          ? 'الآن اضغط على إحدى الدوائر داخل الشريط الأبيض لوضع النجمة!'
+          : 'الآن اضغط على المكان الصحيح لهذا الشريط في العلم!';
+      });
+    });
+
+    document.querySelectorAll('.assemble-slot').forEach(slot => {
+      slot.addEventListener('click', (e) => {
+        if (e.target.closest('.star-slot')) return;
+        const type = slot.dataset.slot;
+        if (!selectedPiece) {
+          showToast('اختر قطعة من الأسفل أولاً!');
+          return;
+        }
+        if (selectedPiece === type && !assembled[type]) {
+          assembled[type] = true;
+          playHappyChime();
+          if (type === 'top') {
+            slot.style.backgroundColor = '#007A3D';
+            slot.textContent = '';
+          } else if (type === 'middle') {
+            slot.style.backgroundColor = '#FFFFFF';
+            slot.querySelector('.slot-label').classList.add('opacity-0', 'pointer-events-none');
+            starsTargetRow.classList.remove('hidden');
+          } else if (type === 'bottom') {
+            slot.style.backgroundColor = '#18181B';
+            slot.textContent = '';
+          }
+          const btn = document.querySelector(`.piece-btn[data-piece="${type}"]`);
+          if (btn) btn.classList.add('opacity-40', 'pointer-events-none');
+          selectedPiece = null;
+          checkAssembleCompletion();
+        } else if (selectedPiece !== type) {
+          playTone(220, 0.15, 'sawtooth', 0.08);
+          showToast('جرب المكان الصحيح لهذا اللون!');
+        }
+      });
+    });
+
+    document.querySelectorAll('.star-slot').forEach(starBtn => {
+      starBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(starBtn.dataset.starSlot);
+        if (selectedPiece !== 'star') {
+          showToast('اختر "نجمة حمراء" من الأسفل أولاً!');
+          return;
+        }
+        if (!assembled.stars[idx]) {
+          assembled.stars[idx] = true;
+          starBtn.textContent = '★';
+          starBtn.classList.remove('border-2', 'border-dashed', 'border-rose-300', 'text-rose-300');
+          starBtn.classList.add('text-[#CE1126]', 'text-3xl', 'sm:text-4xl');
+          playPopSound();
+          const remaining = assembled.stars.filter(x => !x).length;
+          starsLeftCountEl.textContent = remaining;
+          if (remaining === 0) {
+            const sBtn = document.querySelector('.piece-btn[data-piece="star"]');
+            sBtn.classList.add('opacity-40', 'pointer-events-none');
+            selectedPiece = null;
+          }
+          checkAssembleCompletion();
+        }
+      });
+    });
+
+    function checkAssembleCompletion() {
+      if (assembled.top && assembled.middle && assembled.bottom && assembled.stars.every(Boolean)) {
+        assembleInstruction.textContent = 'رائع! لقد ركّبت علم سوريا الحرة بنجاح! 🎉';
+        fireGlobalConfetti();
+        playVictoryMelody();
+      }
+    }
+
+    document.getElementById('resetAssembleBtn').addEventListener('click', () => {
+      assembled = { top: false, middle: false, bottom: false, stars: [false, false, false] };
+      selectedPiece = null;
+      starsLeftCountEl.textContent = '3';
+      assembleInstruction.textContent = 'اضغط على قطعة من الأسفل ثم اضغط على مكانها الصحيح في العلم!';
+      document.querySelectorAll('.piece-btn').forEach(b => {
+        b.classList.remove('opacity-40', 'pointer-events-none', 'ring-4', 'ring-amber-400');
+      });
+      const topSlot = document.querySelector('.assemble-slot[data-slot="top"]');
+      topSlot.style.backgroundColor = '';
+      topSlot.textContent = 'الشريط العلوي (الأخضر)';
+      const midSlot = document.querySelector('.assemble-slot[data-slot="middle"]');
+      midSlot.style.backgroundColor = '';
+      midSlot.querySelector('.slot-label').classList.remove('opacity-0', 'pointer-events-none');
+      starsTargetRow.classList.add('hidden');
+      document.querySelectorAll('.star-slot').forEach(s => {
+        s.textContent = '☆';
+        s.className = 'star-slot w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-dashed border-rose-300 flex items-center justify-center text-rose-300 text-xl sm:text-2xl hover:bg-rose-50 transition';
+      });
+      const botSlot = document.querySelector('.assemble-slot[data-slot="bottom"]');
+      botSlot.style.backgroundColor = '';
+      botSlot.textContent = 'الشريط السفلي (الأسود)';
+    });
+
+    // Coloring Logic
+    let activeBrushColor = '#007A3D';
+    document.querySelectorAll('.brush-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        activeBrushColor = b.dataset.color;
+        document.querySelectorAll('.brush-btn').forEach(x => {
+          x.classList.remove('border-amber-400', 'scale-110');
+          x.classList.add('border-slate-300');
+        });
+        b.classList.remove('border-slate-300');
+        b.classList.add('border-amber-400', 'scale-110');
+        playPopSound();
+      });
+    });
+
+    ['color-top', 'color-mid', 'color-bot', 'color-s1', 'color-s2', 'color-s3'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        e.target.setAttribute('fill', activeBrushColor);
+        playPopSound();
+      });
+    });
+
+    document.getElementById('checkColorBtn').addEventListener('click', () => {
+      const t = document.getElementById('color-top').getAttribute('fill');
+      const m = document.getElementById('color-mid').getAttribute('fill');
+      const b = document.getElementById('color-bot').getAttribute('fill');
+      const s1 = document.getElementById('color-s1').getAttribute('fill');
+      const s2 = document.getElementById('color-s2').getAttribute('fill');
+      const s3 = document.getElementById('color-s3').getAttribute('fill');
+      if (t === '#007A3D' && m === '#FFFFFF' && b === '#18181B' && s1 === '#CE1126' && s2 === '#CE1126' && s3 === '#CE1126') {
+        fireGlobalConfetti();
+        playVictoryMelody();
+        showToast('ممتاز! لوّنت علم سوريا بألوانه الحقيقية! 🌟');
+      } else {
+        playHappyChime();
+        showToast('تلوين جميل ومبدع! جرب أيضاً الألوان الرسمية: أخضر، أبيض، أسود و3 نجوم حمر.');
+      }
+    });
+
+    document.getElementById('resetColorBtn').addEventListener('click', () => {
+      document.getElementById('color-top').setAttribute('fill', '#F1F5F9');
+      document.getElementById('color-mid').setAttribute('fill', '#F8FAFC');
+      document.getElementById('color-bot').setAttribute('fill', '#F1F5F9');
+      ['color-s1', 'color-s2', 'color-s3'].forEach(id => {
+        document.getElementById(id).setAttribute('fill', '#E2E8F0');
+      });
+    });
+
+    // ---------- TAB 3: Balloon & Star Catching Game (With Goal & Ending) ----------
+    const gameWrapper = document.getElementById('gameCanvasWrapper');
+    const gameCanvas = document.getElementById('balloonGameCanvas');
+    const gameCtx = gameCanvas.getContext('2d');
+    const gameOverlay = document.getElementById('gameOverlay');
+    const gameOverlayIcon = document.getElementById('gameOverlayIcon');
+    const gameOverlayTitle = document.getElementById('gameOverlayTitle');
+    const gameOverlayDesc = document.getElementById('gameOverlayDesc');
+    const gameScoreEl = document.getElementById('gameScore');
+    const gameTimerEl = document.getElementById('gameTimer');
+    const gameStartBtn = document.getElementById('gameStartBtn');
+    const gamePauseBtn = document.getElementById('gamePauseBtn');
+    const gameRestartBtn = document.getElementById('gameRestartBtn');
+    const gameOverlayStartBtn = document.getElementById('gameOverlayStartBtn');
+
+    const TARGET_STARS = 5;
+    const GAME_DURATION = 45;
+    let gameRunning = false;
+    let gameEnded = false;
+    let gameRafId = null;
+    let gameTimerId = null;
+    let gameScore = 0;
+    let starsCollected = 0;
+    let timeLeft = GAME_DURATION;
+    let gameEntities = [];
+    let lastSpawn = 0;
+
+    function resizeGameCanvas() {
+      const rect = gameWrapper.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        gameCanvas.width = rect.width;
+        gameCanvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeGameCanvas);
+
+    function updateStarHud() {
+      for (let i = 1; i <= TARGET_STARS; i++) {
+        const el = document.getElementById('gameStar' + i);
+        if (!el) continue;
+        if (i <= starsCollected) {
+          el.classList.remove('text-slate-300');
+          el.classList.add('text-[#CE1126]');
+        } else {
+          el.classList.remove('text-[#CE1126]');
+          el.classList.add('text-slate-300');
+        }
+      }
+    }
+
+    function spawnGameEntity() {
+      const isStar = Math.random() < 0.3;
+      const colors = ['#007A3D', '#FFFFFF', '#18181B', '#CE1126'];
+      const r = gameCanvas.width < 450 ? 22 : 26;
+      gameEntities.push({
+        x: r + Math.random() * (gameCanvas.width - r * 2),
+        y: gameCanvas.height + r + 10,
+        r,
+        vy: 1.5 + Math.random() * 1.7,
+        type: isStar ? 'star' : 'balloon',
+        color: isStar ? '#CE1126' : colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      let step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function gameLoop(ts) {
+      if (!gameRunning) return;
+      if (ts - lastSpawn > 700) {
+        spawnGameEntity();
+        lastSpawn = ts;
+      }
+
+      gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+      gameEntities = gameEntities.filter(ent => ent.y + ent.r > -30);
+      gameEntities.forEach(ent => {
+        ent.y -= ent.vy;
+        if (ent.type === 'balloon') {
+          gameCtx.beginPath();
+          gameCtx.moveTo(ent.x, ent.y + ent.r);
+          gameCtx.lineTo(ent.x, ent.y + ent.r + 22);
+          gameCtx.strokeStyle = '#475569';
+          gameCtx.lineWidth = 1.5;
+          gameCtx.stroke();
+
+          gameCtx.beginPath();
+          gameCtx.ellipse(ent.x, ent.y, ent.r * 0.85, ent.r, 0, 0, Math.PI * 2);
+          gameCtx.fillStyle = ent.color;
+          gameCtx.fill();
+          gameCtx.strokeStyle = 'rgba(0,0,0,0.15)';
+          gameCtx.lineWidth = 1.5;
+          gameCtx.stroke();
+
+          gameCtx.beginPath();
+          gameCtx.arc(ent.x - ent.r * 0.28, ent.y - ent.r * 0.3, ent.r * 0.18, 0, Math.PI * 2);
+          gameCtx.fillStyle = 'rgba(255,255,255,0.45)';
+          gameCtx.fill();
+        } else {
+          drawStar(gameCtx, ent.x, ent.y, 5, ent.r, ent.r * 0.45, ent.color);
+        }
+      });
+
+      gameRafId = requestAnimationFrame(gameLoop);
+    }
+
+    function finishBalloonGame(won) {
+      gameRunning = false;
+      gameEnded = true;
+      if (gameRafId) cancelAnimationFrame(gameRafId);
+      gameRafId = null;
+      if (gameTimerId) clearInterval(gameTimerId);
+      gameTimerId = null;
+
+      gameStartBtn.classList.remove('hidden');
+      gamePauseBtn.classList.add('hidden');
+      gameOverlay.classList.remove('hidden');
+
+      if (won) {
+        gameOverlayIcon.textContent = '🏆🎉';
+        gameOverlayTitle.textContent = 'مبروك يا بطل! حققت الهدف!';
+        gameOverlayDesc.textContent = `جمعت 5 نجوم حمر وحصلت على ${gameScore} نقطة مع بقاء ${timeLeft} ثانية!`;
+        gameOverlayStartBtn.textContent = 'العب مرة أخرى 🔄';
+        fireGlobalConfetti();
+        playVictoryMelody();
+      } else {
+        gameOverlayIcon.textContent = '⏰🎈';
+        gameOverlayTitle.textContent = 'انتهى الوقت!';
+        gameOverlayDesc.textContent = `جمعت ${gameScore} نقطة و ${starsCollected} من أصل 5 نجوم. جرب مرة أخرى!`;
+        gameOverlayStartBtn.textContent = 'حاول مرة أخرى 🔄';
+        playTone(330, 0.25, 'triangle', 0.14);
+      }
+    }
+
+    function resetBalloonGameState() {
+      gameScore = 0;
+      starsCollected = 0;
+      timeLeft = GAME_DURATION;
+      gameEnded = false;
+      gameEntities = [];
+      gameScoreEl.textContent = '0';
+      gameTimerEl.textContent = String(GAME_DURATION);
+      gameTimerEl.className = 'text-sky-600';
+      updateStarHud();
+      gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+    }
+
+    function startBalloonGame() {
+      resizeGameCanvas();
+      if (gameEnded) resetBalloonGameState();
+      gameOverlay.classList.add('hidden');
+      gameStartBtn.classList.add('hidden');
+      gamePauseBtn.classList.remove('hidden');
+      if (!gameRunning) {
+        gameRunning = true;
+        lastSpawn = performance.now();
+        gameRafId = requestAnimationFrame(gameLoop);
+        if (gameTimerId) clearInterval(gameTimerId);
+        gameTimerId = setInterval(() => {
+          if (!gameRunning) return;
+          timeLeft--;
+          gameTimerEl.textContent = String(Math.max(0, timeLeft));
+          if (timeLeft <= 10) {
+            gameTimerEl.className = 'text-rose-600 font-black';
+          }
+          if (timeLeft <= 0) {
+            finishBalloonGame(false);
+          }
+        }, 1000);
+      }
+      playPopSound();
+    }
+
+    function pauseBalloonGame() {
+      gameRunning = false;
+      if (gameRafId) cancelAnimationFrame(gameRafId);
+      gameRafId = null;
+      if (gameTimerId) clearInterval(gameTimerId);
+      gameTimerId = null;
+      gameStartBtn.classList.remove('hidden');
+      gamePauseBtn.classList.add('hidden');
+    }
+
+    gameStartBtn.addEventListener('click', startBalloonGame);
+    gameOverlayStartBtn.addEventListener('click', startBalloonGame);
+    gamePauseBtn.addEventListener('click', () => {
+      pauseBalloonGame();
+      gameOverlayIcon.textContent = '⏸️⭐';
+      gameOverlayTitle.textContent = 'اللعبة متوقفة مؤقتاً';
+      gameOverlayDesc.textContent = `لديك ${starsCollected} نجوم و ${timeLeft} ثانية متبقية.`;
+      gameOverlayStartBtn.textContent = 'أكمل اللعب ▶️';
+      gameOverlay.classList.remove('hidden');
+    });
+    gameRestartBtn.addEventListener('click', () => {
+      pauseBalloonGame();
+      resetBalloonGameState();
+      startBalloonGame();
+    });
+
+    gameCanvas.addEventListener('pointerdown', (e) => {
+      if (!gameRunning || gameEnded) return;
+      const rect = gameCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      for (let i = gameEntities.length - 1; i >= 0; i--) {
+        const ent = gameEntities[i];
+        const dist = Math.hypot(px - ent.x, py - ent.y);
+        if (dist <= ent.r + 12) {
+          gameEntities.splice(i, 1);
+          if (ent.type === 'star') {
+            gameScore += 25;
+            starsCollected++;
+            playHappyChime();
+            updateStarHud();
+            gameScoreEl.textContent = gameScore;
+            if (starsCollected >= TARGET_STARS) {
+              finishBalloonGame(true);
+            }
+          } else {
+            gameScore += 10;
+            playPopSound();
+            gameScoreEl.textContent = gameScore;
+          }
+          break;
+        }
+      }
+    });
+
+    // ---------- TAB 4: Syria Map & Governorate Liberation Order ----------
+    const syriaGovs = [
+      { order: 1, ar: 'إدلب', lat: 35.9333, lng: 36.6333, keys: ['idlib', 'idleb'], date: '2024/11/27 - 2024/11/30', note: 'نقطة انطلاق معركة ردع العدوان وتحرير الريف.' },
+      { order: 2, ar: 'حلب', lat: 36.2000, lng: 37.1600, keys: ['aleppo', 'halab'], date: '2024/11/29 - 2024/12/02', note: 'تحرير مدينة حلب وقلعتها التاريخية.' },
+      { order: 3, ar: 'حماة', lat: 35.1350, lng: 36.7500, keys: ['hama', 'hamah'], date: '2024/12/05', note: 'دخول مدينة حماة وتحريرها.' },
+      { order: 4, ar: 'درعا', lat: 32.6294, lng: 36.1000, keys: ['daraa', "dar'a", 'dera'], date: '2024/12/06 - 2024/12/07', note: 'تحرير مهد الثورة السورية في الجنوب.' },
+      { order: 5, ar: 'السويداء', lat: 32.7000, lng: 36.5667, keys: ['suwayda', 'sweida', 'suweida'], date: '2024/12/06 - 2024/12/07', note: 'تحرير المحافظة بالتنسيق مع القوى المحلية.' },
+      { order: 6, ar: 'القنيطرة', lat: 33.1256, lng: 35.8236, keys: ['quneitra', 'qunaytirah'], date: '2024/12/07', note: 'تحرير محافظة القنيطرة في الجنوب الغربي.' },
+      { order: 7, ar: 'حمص', lat: 34.7333, lng: 36.7167, keys: ['homs', 'hims'], date: '2024/12/07 - 2024/12/08', note: 'تحرير مدينة حمص وفتح الطريق نحو العاصمة.' },
+      { order: 8, ar: 'ريف دمشق', lat: 33.5722, lng: 36.4019, keys: ['rif dimashq', 'damascus countryside', 'rural damascus'], date: '2024/12/07 - 2024/12/08', note: 'تحرير الغوطة وبلدات ريف دمشق.' },
+      { order: 9, ar: 'دمشق', lat: 33.5131, lng: 36.2919, keys: ['damascus', 'dimashq'], date: '2024/12/08', note: 'فجر 2024/12/08: تحرير دمشق ومغادرة بشار الأسد جواً عبر اللاذقية إلى موسكو.' },
+      { order: 10, ar: 'اللاذقية', lat: 35.5200, lng: 35.7781, keys: ['latakia', 'lattakia', 'ladhiqiyah'], date: '2024/12/08', note: 'تحرير الساحل السوري؛ وأقلعت طائرة روسية من اللاذقية نحو موسكو الساعة 14:00.' },
+      { order: 11, ar: 'طرطوس', lat: 34.8833, lng: 35.8833, keys: ['tartus', 'tartous'], date: '2024/12/08', note: 'تحرير محافظة طرطوس الساحلية.' },
+      { order: 12, ar: 'دير الزور', lat: 35.3333, lng: 40.1500, keys: ['deir ez-zor', 'deir el-zor', 'deir ezzor', 'dayr az zawr'], date: '2024/12/11', note: 'بسط السيطرة على مدينة دير الزور شرقاً.' },
+      { order: 13, ar: 'الرقة', lat: 35.9500, lng: 39.0100, keys: ['raqqa', 'raqqah', 'ar-raqqah'], date: '2026/01', note: 'استكمال بسط سيطرة الدولة السورية على المحافظة.' },
+      { order: 14, ar: 'الحسكة', lat: 36.5117, lng: 40.7422, keys: ['hasakah', 'hasaka', 'hassakeh', 'al-hasakah'], date: '2026/01', note: 'اتفاقيات الاندماج وبسط سيطرة الدولة.' }
+    ];
+
+    let selectedGovOrder = 9;
+    let mapSeqTimer = null;
+
+    function matchGovInfo(shapeName) {
+      const lower = (shapeName || '').toLowerCase();
+      const rif = syriaGovs.find(g => g.order === 8);
+      if (rif.keys.some(k => lower.includes(k))) return rif;
+      return syriaGovs.find(g => g.keys.some(k => lower.includes(k))) || null;
+    }
+
+    function selectGov(order, withSound = true) {
+      selectedGovOrder = order;
+      const gov = syriaGovs.find(g => g.order === order);
+      if (!gov) return;
+
+      document.getElementById('mapSelectedOrder').textContent = `المحافظة رقم ${gov.order}`;
+      const dateEl = document.getElementById('mapSelectedDate');
+      dateEl.setAttribute('dir', 'ltr');
+      dateEl.textContent = gov.date;
+      document.getElementById('mapSelectedName').textContent = gov.ar;
+      document.getElementById('mapSelectedNote').textContent = gov.note;
+
+      document.querySelectorAll('.gov-path').forEach(p => {
+        const o = Number(p.dataset.order);
+        p.setAttribute('fill', o === order ? '#007A3D' : (o < order ? '#86EFAC' : '#E2E8F0'));
+      });
+      document.querySelectorAll('.gov-node-circle').forEach(c => {
+        const o = Number(c.dataset.order);
+        c.setAttribute('fill', o === order ? '#007A3D' : (o < order ? '#10B981' : '#CE1126'));
+        c.setAttribute('r', o === order ? '15' : '11');
+      });
+      document.querySelectorAll('.gov-btn').forEach(b => {
+        const o = Number(b.dataset.order);
+        b.className = `gov-btn px-1.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition flex items-center justify-between gap-1 ${
+          o === order ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200'
+        }`;
+      });
+      if (withSound) playPopSound();
+    }
+
+    function renderGovButtons() {
+      const grid = document.getElementById('govButtonsGrid');
+      grid.innerHTML = '';
+      syriaGovs.forEach(g => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.order = g.order;
+        btn.className = 'gov-btn px-1.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200 transition flex items-center justify-between gap-1';
+        btn.innerHTML = `<span class="truncate">${g.ar}</span><span class="shrink-0 w-4 h-4 rounded-full bg-rose-100 text-[#CE1126] text-[9px] font-black flex items-center justify-center">${g.order}</span>`;
+        btn.addEventListener('click', () => {
+          if (mapSeqTimer) { clearInterval(mapSeqTimer); mapSeqTimer = null; }
+          selectGov(g.order);
+        });
+        grid.appendChild(btn);
+      });
+    }
+    renderGovButtons();
+
+    function drawSyriaCoordinateMap() {
+      const svgEl = document.getElementById('syriaMapSvg');
+      if (typeof d3 === 'undefined') return;
+      const svg = d3.select(svgEl);
+      svg.selectAll('*').remove();
+
+      const fc = {
+        type: 'FeatureCollection',
+        features: syriaGovs.map(g => ({
+          type: 'Feature',
+          properties: g,
+          geometry: { type: 'Point', coordinates: [g.lng, g.lat] }
+        }))
+      };
+      const projection = d3.geoMercator().fitExtent([[65, 45], [535, 370]], fc);
+
+      // Liberation route connecting 1 -> 14
+      const lineGen = d3.line()
+        .x(g => projection([g.lng, g.lat])[0])
+        .y(g => projection([g.lng, g.lat])[1]);
+
+      svg.append('path')
+        .datum(syriaGovs)
+        .attr('d', lineGen)
+        .attr('fill', 'none')
+        .attr('stroke', '#10B981')
+        .attr('stroke-width', 2)
+        .attr('stroke-dasharray', '5,5')
+        .attr('opacity', 0.55);
+
+      const gNodes = svg.append('g');
+      syriaGovs.forEach(g => {
+        const [cx, cy] = projection([g.lng, g.lat]);
+        const grp = gNodes.append('g')
+          .attr('transform', `translate(${cx}, ${cy})`)
+          .attr('class', 'cursor-pointer')
+          .on('click', () => {
+            if (mapSeqTimer) { clearInterval(mapSeqTimer); mapSeqTimer = null; }
+            selectGov(g.order);
+          });
+
+        grp.append('circle')
+          .attr('class', 'gov-node-circle transition-all duration-200')
+          .attr('data-order', g.order)
+          .attr('r', 11)
+          .attr('fill', '#CE1126')
+          .attr('stroke', '#FFFFFF')
+          .attr('stroke-width', 2);
+
+        grp.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '0.35em')
+          .attr('fill', '#FFFFFF')
+          .attr('font-size', '10px')
+          .attr('font-weight', '900')
+          .text(g.order);
+
+        grp.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('y', 22)
+          .attr('fill', '#0F172A')
+          .attr('font-size', '11px')
+          .attr('font-weight', '800')
+          .attr('stroke', '#FFFFFF')
+          .attr('stroke-width', 3)
+          .attr('paint-order', 'stroke')
+          .text(g.ar);
+      });
+
+      selectGov(9, false);
+    }
+
+    async function initSyriaMap() {
+      drawSyriaCoordinateMap();
+      if (typeof d3 === 'undefined') return;
+      const urls = [
+        'https://cdn.jsdelivr.net/gh/wmgeolab/geoBoundaries@9469f09/releaseData/gbOpen/SYR/ADM1/geoBoundaries-SYR-ADM1_simplified.geojson',
+        'https://cdn.jsdelivr.net/gh/wmgeolab/geoBoundaries@9469f09/releaseData/gbOpen/SYR/ADM1/geoBoundaries-SYR-ADM1.geojson'
+      ];
+      let geo = null;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) { geo = await res.json(); break; }
+        } catch (e) {}
+      }
+      if (!geo || !geo.features) return;
+
+      const svg = d3.select(document.getElementById('syriaMapSvg'));
+      svg.selectAll('*').remove();
+
+      const projection = d3.geoMercator().fitExtent([[22, 24], [578, 396]], geo);
+      const pathGen = d3.geoPath().projection(projection);
+
+      const gPaths = svg.append('g');
+      const gLabels = svg.append('g');
+
+      gPaths.selectAll('path')
+        .data(geo.features)
+        .enter()
+        .append('path')
+        .attr('d', pathGen)
+        .attr('class', 'gov-path cursor-pointer transition-colors duration-200')
+        .attr('data-order', d => {
+          const info = matchGovInfo(d.properties.shapeName);
+          return info ? info.order : 0;
+        })
+        .attr('stroke', '#FFFFFF')
+        .attr('stroke-width', 1.8)
+        .attr('fill', '#E2E8F0')
+        .on('click', (event, d) => {
+          const info = matchGovInfo(d.properties.shapeName);
+          if (info) {
+            if (mapSeqTimer) { clearInterval(mapSeqTimer); mapSeqTimer = null; }
+            selectGov(info.order);
+          }
+        });
+
+      geo.features.forEach(d => {
+        const info = matchGovInfo(d.properties.shapeName);
+        if (!info) return;
+        const [cx, cy] = pathGen.centroid(d);
+        if (Number.isNaN(cx) || Number.isNaN(cy)) return;
+
+        const grp = gLabels.append('g')
+          .attr('transform', `translate(${cx}, ${cy})`)
+          .attr('class', 'cursor-pointer')
+          .on('click', () => {
+            if (mapSeqTimer) { clearInterval(mapSeqTimer); mapSeqTimer = null; }
+            selectGov(info.order);
+          });
+
+        grp.append('circle')
+          .attr('r', 10)
+          .attr('fill', '#CE1126')
+          .attr('stroke', '#FFFFFF')
+          .attr('stroke-width', 1.5);
+
+        grp.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '0.35em')
+          .attr('fill', '#FFFFFF')
+          .attr('font-size', '10px')
+          .attr('font-weight', '900')
+          .text(info.order);
+
+        grp.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('y', 19)
+          .attr('fill', '#0F172A')
+          .attr('font-size', '10px')
+          .attr('font-weight', '800')
+          .attr('stroke', '#FFFFFF')
+          .attr('stroke-width', 2.5)
+          .attr('paint-order', 'stroke')
+          .text(info.ar);
+      });
+
+      selectGov(selectedGovOrder, false);
+    }
+
+    initSyriaMap();
+
+    document.getElementById('playMapSequenceBtn').addEventListener('click', () => {
+      if (mapSeqTimer) {
+        clearInterval(mapSeqTimer);
+        mapSeqTimer = null;
+      }
+      let step = 1;
+      selectGov(step, true);
+      mapSeqTimer = setInterval(() => {
+        step++;
+        if (step > 14) {
+          clearInterval(mapSeqTimer);
+          mapSeqTimer = null;
+          fireGlobalConfetti();
+          playVictoryMelody();
+          return;
+        }
+        selectGov(step, true);
+      }, 950);
+    });
+
+    // ---------- TAB 5: Personalized Greeting Card ----------
+    const childNameInput = document.getElementById('childNameInput');
+    const cardMessageSelect = document.getElementById('cardMessageSelect');
+    const previewChildName = document.getElementById('previewChildName');
+    const previewCardMessage = document.getElementById('previewCardMessage');
+    const greetingCardPreview = document.getElementById('greetingCardPreview');
+
+    let cardTheme = 'emerald';
+    const cardThemes = {
+      emerald: { bg: 'from-emerald-50 via-white to-emerald-100', border: 'border-emerald-500', hexBg1: '#ECFDF5', hexBg2: '#D1FAE5', hexBorder: '#10B981' },
+      sky: { bg: 'from-sky-50 via-white to-sky-100', border: 'border-sky-500', hexBg1: '#F0F9FF', hexBg2: '#E0F2FE', hexBorder: '#0EA5E9' },
+      amber: { bg: 'from-amber-50 via-white to-amber-100', border: 'border-amber-500', hexBg1: '#FFFBEB', hexBg2: '#FEF3C7', hexBorder: '#F59E0B' }
+    };
+
+    childNameInput.addEventListener('input', () => {
+      const val = childNameInput.value.trim();
+      previewChildName.textContent = val || 'بطل سوريا الصغير';
+    });
+
+    cardMessageSelect.addEventListener('change', () => {
+      previewCardMessage.textContent = cardMessageSelect.value;
+    });
+
+    document.querySelectorAll('.card-theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cardTheme = btn.dataset.theme;
+        const t = cardThemes[cardTheme];
+        greetingCardPreview.className = `relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br ${t.bg} border-4 ${t.border} shadow-xl overflow-hidden`;
+        playPopSound();
+      });
+    });
+
+    document.getElementById('copyGreetingBtn').addEventListener('click', () => {
+      const text = `${previewChildName.textContent}: ${previewCardMessage.textContent} 🌸🇸🇾`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم نسخ رسالة التهنئة! 📋')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رسالة التهنئة! 📋');
+      } catch (e) {
+        showToast('لم يتم النسخ تلقائياً');
+      }
+      ta.remove();
+    }
+
+    document.getElementById('downloadCardBtn').addEventListener('click', () => {
+      const off = document.createElement('canvas');
+      off.width = 800;
+      off.height = 500;
+      const ctx = off.getContext('2d');
+      const t = cardThemes[cardTheme];
+
+      const grad = ctx.createLinearGradient(0, 0, off.width, off.height);
+      grad.addColorStop(0, t.hexBg1);
+      grad.addColorStop(1, t.hexBg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, off.width, off.height);
+
+      ctx.strokeStyle = t.hexBorder;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(12, 12, off.width - 24, off.height - 24);
+
+      // Flag
+      const fx = 300, fy = 65, fw = 200, fh = 120;
+      ctx.fillStyle = '#007A3D';
+      ctx.fillRect(fx, fy, fw, fh / 3);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(fx, fy + fh / 3, fw, fh / 3);
+      ctx.fillStyle = '#18181B';
+      ctx.fillRect(fx, fy + (2 * fh) / 3, fw, fh / 3);
+      ctx.fillStyle = '#CE1126';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      [fx + fw * 0.25, fx + fw * 0.5, fx + fw * 0.75].forEach(sx => {
+        ctx.fillText('★', sx, fy + fh / 2);
+      });
+
+      ctx.fillStyle = '#047857';
+      ctx.font = 'bold 22px Tajawal, sans-serif';
+      ctx.fillText('🌸 تهنئة خاصة بفرحة التحرير 🌸', off.width / 2, 235);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '900 40px Tajawal, sans-serif';
+      ctx.fillText(previewChildName.textContent, off.width / 2, 300);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 26px Tajawal, sans-serif';
+      ctx.fillText(previewCardMessage.textContent, off.width / 2, 365);
+
+      ctx.font = '32px sans-serif';
+      ctx.fillText('🕊️   🎉   ⭐   🎈', off.width / 2, 435);
+
+      const link = document.createElement('a');
+      link.download = 'syria-greeting-card.png';
+      link.href = off.toDataURL('image/png');
+      link.click();
+      playHappyChime();
+      fireGlobalConfetti();
+      showToast('تم تحميل بطاقة التهنئة! 📸');
+    });
+  </script>
+</body>
+</html>
