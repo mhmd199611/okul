@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Yiyecekler ve İçecekler — 2. Sınıf Sınıflandırma Oyunu</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --secondary-container: #ede4f7;
+      --tertiary: #0096cc;
+      --tertiary-container: #dff5fc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --positive-border: #86efac;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #fcd34d;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Illustration tokens */
+      --illu-crust: #c97a32;
+      --illu-bread: #f5c378;
+      --illu-bread-hi: #fde3a7;
+      --illu-egg-shell: #fff6e5;
+      --illu-egg-yolk: #f59e0b;
+      --illu-olive: #2b2136;
+      --illu-olive-hi: #5c4a70;
+      --illu-leaf: #3b9c52;
+      --illu-cheese: #fbbf24;
+      --illu-cheese-dark: #d97706;
+      --illu-sucuk: #9e2a2b;
+      --illu-sucuk-dark: #6b1617;
+      --illu-sucuk-tie: #f3e8d2;
+      --illu-jam: #d62859;
+      --illu-jam-light: #ff6b93;
+      --illu-glass: #e0f4fc;
+      --illu-glass-rim: #7cc6e8;
+      --illu-butter: #fde047;
+      --illu-butter-side: #eab308;
+      --illu-honey: #f59e0b;
+      --illu-honey-dark: #b45309;
+      --illu-wood: #a16227;
+      --illu-yogurt: #f8fafc;
+      --illu-yogurt-bowl: #38bdf8;
+      --illu-water: #38bdf8;
+      --illu-water-deep: #0284c7;
+      --illu-milk-box: #bae6fd;
+      --illu-orange: #fb923c;
+      --illu-orange-deep: #ea580c;
+      --illu-tea: #b91c1c;
+      --illu-tea-light: #ef4444;
+      --illu-coffee: #6f4228;
+      --illu-coffee-foam: #d6a87c;
+      --illu-cup: #f5e6f8;
+      --illu-plate: #f3e8f6;
+      --illu-plate-rim: #d8c2e0;
+
+      /* Focus ring */
+      --focus: #c2207f;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Type scale */
+      --display-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+      --headline-size: clamp(1.2rem, 1rem + 0.9vw, 1.65rem);
+      --subhead-size: clamp(1rem, 0.92rem + 0.4vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.88rem + 0.25vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 1.75rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.22);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.32);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --shadow-positive: 0 6px 20px rgb(21 128 61 / 0.22);
+      --shadow-warning: 0 6px 20px rgb(180 83 9 / 0.2);
+      --shadow-chip: 0 2px 6px rgb(46 26 40 / 0.08);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      overflow-y: hidden;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+    }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.45;
+      color: var(--on-surface);
+      background-color: var(--background);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--surface-container-high) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, var(--secondary-container) 0%, transparent 45%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main viewport shell — strictly fits 100dvh without scroll */
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      height: 100dvh;
+      max-height: 780px;
+      padding: clamp(0.5rem, 1.8vh, 1.25rem) clamp(0.65rem, 2.2vw, 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.45rem, 1.2vh, 0.85rem);
+      overflow: hidden;
+    }
+
+    .app-shell * { min-width: 0; }
+
+    /* Screen visibility */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.5rem, 1.4vh, 1rem);
+    }
+    .screen.hidden {
+      display: none;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md);
+      box-shadow: var(--shadow-pink);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(0.95rem, 0.85rem + 0.6vw, 1.25rem);
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+    .brand-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1;
+      max-width: 280px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-bounce);
+    }
+
+    .progress-count {
+      font-weight: 800;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: 0.875rem;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .pill-btn:hover {
+      transform: var(--pop-scale);
+      background: var(--surface-container-high);
+    }
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+    .pill-btn.muted {
+      color: var(--on-surface-variant);
+      background: var(--surface-container-high);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-xl);
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem);
+      box-shadow: var(--shadow-pink);
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .btn-primary:hover {
+      transform: var(--pop-scale);
+      box-shadow: var(--shadow-pink-deep);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Start Screen */
+    .start-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: clamp(1.1rem, 3vh, 2.25rem) clamp(1rem, 3vw, 2.25rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.65rem, 1.8vh, 1.25rem);
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .display-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .start-desc {
+      margin: 0;
+      max-width: 46ch;
+      color: var(--on-surface-variant);
+      font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.125rem);
+      line-height: 1.45;
+    }
+
+    .start-preview-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(0.6rem, 2vw, 1.25rem);
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .preview-pill-card {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: clamp(0.6rem, 1.6vh, 1rem) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+    .preview-pill-card.food {
+      box-shadow: var(--shadow-pink);
+    }
+    .preview-pill-card.drink {
+      box-shadow: var(--shadow-grape);
+    }
+    .preview-pill-label {
+      font-weight: 800;
+      font-size: clamp(0.95rem, 0.9rem + 0.4vw, 1.15rem);
+      color: var(--on-surface);
+    }
+    .preview-pill-sub {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .audio-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Game Screen */
+    .game-screen {
+      justify-content: space-between;
+      gap: clamp(0.4rem, 1.1vh, 0.75rem);
+    }
+
+    /* Fixed-height Feedback Banner (prevents any layout shift) */
+    .feedback-slot {
+      min-height: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: clamp(0.85rem, 0.8rem + 0.3vw, 1rem);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      box-shadow: var(--shadow-sky);
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .feedback-pill.correct {
+      background: var(--positive-bg);
+      color: var(--positive);
+      box-shadow: var(--shadow-positive);
+      transform: var(--pop-scale);
+    }
+    .feedback-pill.wrong {
+      background: var(--warning-bg);
+      color: var(--warning);
+      box-shadow: var(--shadow-warning);
+    }
+
+    /* Active Card Stage */
+    .stage-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: var(--space-xs) 0;
+    }
+
+    .item-card {
+      width: 100%;
+      max-width: 380px;
+      height: 100%;
+      max-height: 290px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: clamp(0.75rem, 2vh, 1.5rem) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.35rem, 1.2vh, 0.75rem);
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .item-card:hover {
+      transform: var(--lift);
+    }
+    .item-card.dragging {
+      cursor: grabbing;
+      transition: none;
+      z-index: 20;
+      box-shadow: var(--shadow-grape-deep);
+    }
+    .item-card.pop-in {
+      animation: cardPopIn var(--dur-long) var(--ease-bounce);
+    }
+    .item-card.shake {
+      animation: gentleShake 360ms var(--ease-in-out);
+    }
+    .item-card.fly-success {
+      transform: scale(0.92);
+      opacity: 0.45;
+    }
+
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-10px) rotate(-2deg); }
+      48% { transform: translateX(9px) rotate(2deg); }
+      75% { transform: translateX(-6px) rotate(-1deg); }
+    }
+
+    .card-kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: 2px var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+
+    .item-illustration {
+      width: clamp(76px, 16vh, 136px);
+      height: clamp(76px, 16vh, 136px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .item-illustration svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .item-word {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 3.6vh, 2.35rem);
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* Two Category Target Baskets */
+    .targets-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(0.6rem, 2vw, 1.25rem);
+      flex-shrink: 0;
+    }
+
+    .target-zone {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: clamp(0.65rem, 1.6vh, 1.15rem) clamp(0.6rem, 1.6vw, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.3rem, 0.8vh, 0.55rem);
+      min-height: clamp(112px, 20vh, 164px);
+      position: relative;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      outline: 3px solid transparent;
+    }
+
+    .target-zone.food {
+      box-shadow: var(--shadow-pink);
+    }
+    .target-zone.drink {
+      box-shadow: var(--shadow-grape);
+    }
+
+    .target-zone.food:hover,
+    .target-zone.food.drag-over {
+      transform: var(--lift);
+      box-shadow: var(--shadow-pink-deep);
+      outline-color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .target-zone.drink:hover,
+    .target-zone.drink.drag-over {
+      transform: var(--lift);
+      box-shadow: var(--shadow-grape-deep);
+      outline-color: var(--secondary);
+      background: var(--secondary-container);
+    }
+
+    .target-zone:active {
+      transform: scale(0.97);
+    }
+
+    .target-zone.celebrate {
+      animation: zoneBounce 340ms var(--ease-bounce);
+    }
+
+    @keyframes zoneBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.35rem, 1vw, 0.65rem);
+    }
+
+    .zone-icon {
+      width: clamp(32px, 5.5vh, 46px);
+      height: clamp(32px, 5.5vh, 46px);
+      flex-shrink: 0;
+    }
+
+    .zone-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.05rem, 0.9rem + 0.9vw, 1.5rem);
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .zone-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .zone-count-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .target-zone.food .zone-count-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .target-zone.drink .zone-count-badge {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+
+    .dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out);
+    }
+    .target-zone.food .dot.filled {
+      background: var(--primary);
+      transform: scale(1.15);
+    }
+    .target-zone.drink .dot.filled {
+      background: var(--tertiary);
+      transform: scale(1.15);
+    }
+
+    .zone-last-word {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      min-height: 1.1em;
+    }
+
+    /* End / Celebration Screen */
+    .end-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: clamp(0.9rem, 2.2vh, 1.75rem) clamp(0.9rem, 2.5vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.5rem, 1.4vh, 1rem);
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .star-icon {
+      width: clamp(32px, 5.5vh, 44px);
+      height: clamp(32px, 5.5vh, 44px);
+      color: var(--data-context);
+      transition: transform var(--dur-long) var(--ease-bounce), color var(--dur-short) var(--ease-out);
+    }
+    .star-icon.earned {
+      color: var(--data-4);
+      transform: scale(1.1);
+    }
+
+    .end-stats {
+      margin: 0;
+      font-size: clamp(0.95rem, 0.88rem + 0.35vw, 1.1rem);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .end-stats strong {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .summary-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(0.5rem, 1.5vw, 1rem);
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .summary-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: clamp(0.5rem, 1.2vh, 0.85rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      overflow: hidden;
+    }
+    .summary-box.food {
+      box-shadow: var(--shadow-pink);
+    }
+    .summary-box.drink {
+      box-shadow: var(--shadow-grape);
+    }
+
+    .summary-heading {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 800;
+      font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1.05rem);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-content: flex-start;
+      gap: 4px;
+    }
+
+    .word-chip {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      padding: 3px var(--space-sm);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-chip);
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-xs);
+      }
+      .top-bar {
+        padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm);
+      }
+      .pill-btn .btn-label {
+        display: none;
+      }
+      .pill-btn {
+        padding: 0 var(--space-sm);
+        min-width: 40px;
+      }
+      .hud-center {
+        max-width: 150px;
+      }
+      .item-card {
+        max-height: 240px;
+      }
+      .target-zone {
+        min-height: 108px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .item-illustration {
+        width: 68px;
+        height: 68px;
+      }
+      .target-zone {
+        min-height: 96px;
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .feedback-slot {
+        min-height: 32px;
+        height: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Compact Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="brand-title">Yiyecekler ve <em>İçecekler</em></h1>
+      </div>
+
+      <div class="hud-center" id="hud-progress" aria-label="İlerleme">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" id="progress-bar-wrap">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-count" id="progress-count">0 / 14</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="btn-sound" onclick="toggleSound()" aria-label="Sesi aç veya kapat">
+          <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M16 9l5 6"></path>
+            <path d="M21 9l-5 6"></path>
+          </svg>
+          <span class="btn-label" id="sound-label">Ses Açık</span>
+        </button>
+        <button type="button" class="pill-btn" id="btn-restart-top" onclick="restartGame()" aria-label="Oyunu yeniden başlat" style="display:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="btn-label">Yeniden</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- START SCREEN -->
+    <section class="screen" id="screen-start" aria-labelledby="start-heading">
+      <div class="start-card">
+        <span class="grade-badge">2. Sınıf Sınıflandırma Oyunu</span>
+        <h2 class="display-title" id="start-heading">Yiyecekler ve <em>İçecekler</em></h2>
+        <p class="start-desc">
+          Ekrana gelen 14 kartı incele ve doğru kutuya gönder. İstersen kartı sürükle, istersen aşağıdaki kutuya dokun!
+        </p>
+
+        <div class="start-preview-row">
+          <div class="preview-pill-card food">
+            <!-- Simple Plate Icon (no cross, no crossed fork/knife) -->
+            <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="var(--illu-plate)" stroke="var(--primary)" stroke-width="3"/>
+              <circle cx="24" cy="24" r="13" fill="var(--surface-container-low)" stroke="var(--illu-plate-rim)" stroke-width="2"/>
+              <path d="M16 25c0-4.4 3.6-8 8-8s8 3.6 8 8H16z" fill="var(--illu-bread)" stroke="var(--illu-crust)" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <div style="text-align:left;">
+              <span class="preview-pill-label">Yiyecekler</span>
+              <span class="preview-pill-sub">9 kelime</span>
+            </div>
+          </div>
+          <div class="preview-pill-card drink">
+            <!-- Glass with Straw Icon -->
+            <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M28 6l5 2-4 10" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 14h20l-3 26a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2l-3-26z" fill="var(--illu-glass)" stroke="var(--secondary)" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 24c3-2 6 2 8 0s5 2 8 0l-2 15H18l-2-15z" fill="var(--illu-water)"/>
+            </svg>
+            <div style="text-align:left;">
+              <span class="preview-pill-label">İçecekler</span>
+              <span class="preview-pill-sub">5 kelime</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-start" onclick="startGame()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span>Oyuna Başla</span>
+        </button>
+
+        <p class="audio-hint" id="start-best-score">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span>Ses efektleri oyuna başlayınca etkinleşir.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section class="screen game-screen hidden" id="screen-game" aria-label="Oyun Alanı">
+      <!-- Fixed-height feedback banner -->
+      <div class="feedback-slot" aria-live="polite">
+        <div class="feedback-pill" id="feedback-pill">Kartı sürükle ya da bir kutu seç!</div>
+      </div>
+
+      <!-- Active Card Stage -->
+      <div class="stage-area" id="stage-area">
+        <div class="item-card pop-in" id="active-card" role="region" aria-label="Aktif kart">
+          <span class="card-kicker" id="card-kicker">Bu hangisi?</span>
+          <div class="item-illustration" id="item-illustration" aria-hidden="true"></div>
+          <p class="item-word" id="item-word"></p>
+        </div>
+      </div>
+
+      <!-- Two Category Targets -->
+      <div class="targets-grid">
+        <button type="button" class="target-zone food" id="zone-food" onclick="submitAnswer('yiyecek')" aria-label="Yiyecekler kutusu">
+          <div class="zone-header">
+            <!-- Simple Plate + Bread Dome Icon (strictly non-cross) -->
+            <svg class="zone-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="var(--illu-plate)" stroke="var(--primary)" stroke-width="3"/>
+              <circle cx="24" cy="24" r="13" fill="var(--surface-container-low)" stroke="var(--illu-plate-rim)" stroke-width="2"/>
+              <path d="M16 25c0-4.4 3.6-8 8-8s8 3.6 8 8H16z" fill="var(--illu-bread)" stroke="var(--illu-crust)" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <h2 class="zone-title">Yiyecekler</h2>
+          </div>
+          <div class="zone-meta">
+            <span class="zone-count-badge" id="food-count">0 / 9</span>
+          </div>
+          <div class="dots-row" id="food-dots" aria-hidden="true"></div>
+          <span class="zone-last-word" id="food-last"></span>
+        </button>
+
+        <button type="button" class="target-zone drink" id="zone-drink" onclick="submitAnswer('icecek')" aria-label="İçecekler kutusu">
+          <div class="zone-header">
+            <svg class="zone-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M28 6l5 2-4 10" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 14h20l-3 26a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2l-3-26z" fill="var(--illu-glass)" stroke="var(--secondary)" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 24c3-2 6 2 8 0s5 2 8 0l-2 15H18l-2-15z" fill="var(--illu-water)"/>
+            </svg>
+            <h2 class="zone-title">İçecekler</h2>
+          </div>
+          <div class="zone-meta">
+            <span class="zone-count-badge" id="drink-count">0 / 5</span>
+          </div>
+          <div class="dots-row" id="drink-dots" aria-hidden="true"></div>
+          <span class="zone-last-word" id="drink-last"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- END SCREEN -->
+    <section class="screen hidden" id="screen-end" aria-labelledby="end-heading">
+      <div class="end-card">
+        <div class="stars-row" id="stars-row" aria-label="Başarı yıldızları">
+          <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+
+        <h2 class="display-title" id="end-heading">Tebrikler! <em>Harika</em> İş</h2>
+        <p class="end-stats" id="end-stats">14 kelimenin tamamını doğru ayırdın!</p>
+
+        <div class="summary-columns">
+          <div class="summary-box food">
+            <h3 class="summary-heading">
+              <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" fill="var(--illu-plate)" stroke="var(--primary)" stroke-width="3.5"/>
+                <path d="M16 25c0-4.4 3.6-8 8-8s8 3.6 8 8H16z" fill="var(--illu-bread)" stroke="var(--illu-crust)" stroke-width="2.5"/>
+              </svg>
+              <span>Yiyecekler (9)</span>
+            </h3>
+            <div class="word-chips" id="summary-food-chips"></div>
+          </div>
+
+          <div class="summary-box drink">
+            <h3 class="summary-heading">
+              <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M14 14h20l-3 26a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2l-3-26z" fill="var(--illu-glass)" stroke="var(--secondary)" stroke-width="3"/>
+                <path d="M16 24c3-2 6 2 8 0s5 2 8 0l-2 15H18l-2-15z" fill="var(--illu-water)"/>
+              </svg>
+              <span>İçecekler (5)</span>
+            </h3>
+            <div class="word-chips" id="summary-drink-chips"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-replay" onclick="restartGame()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Tekrar Oyna</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* Exact 14-word dataset strictly matching the 2nd-grade textbook list */
+    const ITEMS = [
+      { id: `ekmek`, word: `ekmek`, category: `yiyecek` },
+      { id: `yumurta`, word: `yumurta`, category: `yiyecek` },
+      { id: `zeytin`, word: `zeytin`, category: `yiyecek` },
+      { id: `peynir`, word: `peynir`, category: `yiyecek` },
+      { id: `sucuk`, word: `sucuk`, category: `yiyecek` },
+      { id: `recel`, word: `reçel`, category: `yiyecek` },
+      { id: `tereyagi`, word: `tereyağı`, category: `yiyecek` },
+      { id: `bal`, word: `bal`, category: `yiyecek` },
+      { id: `yogurt`, word: `yoğurt`, category: `yiyecek` },
+      { id: `su`, word: `su`, category: `icecek` },
+      { id: `sut`, word: `süt`, category: `icecek` },
+      { id: `portakal_suyu`, word: `portakal suyu`, category: `icecek` },
+      { id: `cay`, word: `çay`, category: `icecek` },
+      { id: `kahve`, word: `kahve`, category: `icecek` }
+    ];
+
+    /* Custom crisp vector SVGs for all 14 items */
+    function getItemSvg(id) {
+      switch (id) {
+        case `ekmek`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="94" rx="44" ry="8" fill="var(--surface-container-high)"/>
+            <path d="M18 68c0-20 18-34 42-34s42 14 42 34c0 12-8 18-20 18H38c-12 0-20-6-20-18z" fill="var(--illu-crust)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M26 63c2-14 16-23 34-23s32 9 34 23H26z" fill="var(--illu-bread)"/>
+            <path d="M40 46l6 12M58 43l5 14M76 46l4 12" stroke="var(--illu-crust)" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+        case `yumurta`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="96" rx="36" ry="7" fill="var(--surface-container-high)"/>
+            <path d="M60 22c-18 0-30 26-30 46 0 16 13 26 30 26s30-10 30-26c0-20-12-46-30-46z" fill="var(--illu-egg-shell)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <ellipse cx="49" cy="52" rx="6" ry="12" transform="rotate(-14 49 52)" fill="var(--surface-container-low)"/>
+            <circle cx="62" cy="70" r="13" fill="var(--illu-egg-yolk)" opacity="0.22"/>
+            <circle cx="60" cy="70" r="9" fill="var(--illu-egg-yolk)"/>
+          </svg>`;
+        case `zeytin`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="96" rx="38" ry="7" fill="var(--surface-container-high)"/>
+            <path d="M58 28c14-8 28-4 32 8-12 6-24 4-32-8z" fill="var(--illu-leaf)" stroke="var(--on-surface)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M58 28c-6 10-12 16-14 22M58 28c6 10 12 18 14 24" fill="none" stroke="var(--on-surface)" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="43" cy="68" rx="16" ry="21" transform="rotate(-12 43 68)" fill="var(--illu-olive)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <ellipse cx="75" cy="72" rx="16" ry="21" transform="rotate(14 75 72)" fill="var(--illu-olive)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <ellipse cx="38" cy="61" rx="4" ry="8" transform="rotate(-12 38 61)" fill="var(--illu-olive-hi)"/>
+            <ellipse cx="70" cy="65" rx="4" ry="8" transform="rotate(14 70 65)" fill="var(--illu-olive-hi)"/>
+          </svg>`;
+        case `peynir`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="94" rx="42" ry="7" fill="var(--surface-container-high)"/>
+            <path d="M22 52l56-24 20 20v36H22V52z" fill="var(--illu-cheese)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M22 52h76" stroke="var(--illu-cheese-dark)" stroke-width="3"/>
+            <circle cx="42" cy="68" r="7" fill="var(--illu-cheese-dark)"/>
+            <circle cx="68" cy="74" r="5" fill="var(--illu-cheese-dark)"/>
+            <circle cx="82" cy="62" r="4.5" fill="var(--illu-cheese-dark)"/>
+            <circle cx="58" cy="40" r="4" fill="var(--illu-cheese-dark)"/>
+          </svg>`;
+        case `sucuk`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="96" rx="40" ry="7" fill="var(--surface-container-high)"/>
+            <path d="M34 80c-10-16-8-42 8-52 12-8 24-8 36 0 16 10 18 36 8 52" fill="none" stroke="var(--on-surface)" stroke-width="25" stroke-linecap="round"/>
+            <path d="M34 80c-10-16-8-42 8-52 12-8 24-8 36 0 16 10 18 36 8 52" fill="none" stroke="var(--illu-sucuk)" stroke-width="18" stroke-linecap="round"/>
+            <path d="M30 76l8 6M82 82l8-6" stroke="var(--illu-sucuk-tie)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="44" cy="44" r="2.2" fill="var(--illu-sucuk-tie)"/>
+            <circle cx="60" cy="30" r="2.2" fill="var(--illu-sucuk-tie)"/>
+            <circle cx="76" cy="46" r="2.2" fill="var(--illu-sucuk-tie)"/>
+            <circle cx="82" cy="64" r="2.2" fill="var(--illu-sucuk-tie)"/>
+          </svg>`;
+        case `recel`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="98" rx="34" ry="6.5" fill="var(--surface-container-high)"/>
+            <rect x="33" y="38" width="54" height="54" rx="12" fill="var(--illu-glass)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <rect x="37" y="48" width="46" height="40" rx="8" fill="var(--illu-jam)"/>
+            <rect x="37" y="25" width="46" height="14" rx="5" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <rect x="44" y="56" width="32" height="22" rx="6" fill="var(--surface-container-low)"/>
+            <circle cx="60" cy="67" r="6" fill="var(--illu-jam-light)"/>
+          </svg>`;
+        case `tereyagi`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="94" rx="46" ry="8" fill="var(--surface-container-high)"/>
+            <path d="M16 78h88c-4 9-12 12-22 12H38c-10 0-18-3-22-12z" fill="var(--illu-plate)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M28 52l14-14h46v38H28V52z" fill="var(--illu-butter)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M74 38v38h14V38H74z" fill="var(--illu-butter-side)"/>
+            <path d="M28 52h46v24H28z" fill="var(--illu-butter)"/>
+          </svg>`;
+        case `bal`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="98" rx="36" ry="6.5" fill="var(--surface-container-high)"/>
+            <path d="M34 48c0-9 10-14 26-14s26 5 26 14v32c0 9-10 14-26 14s-26-5-26-14V48z" fill="var(--illu-honey)" stroke="var(--on-surface)" stroke-width="3.5"/>
+            <path d="M36 42c6 6 10 12 16 4s10 10 16 2 10 8 16-2" fill="none" stroke="var(--illu-honey-dark)" stroke-width="5" stroke-linecap="round"/>
+            <rect x="40" y="26" width="40" height="12" rx="5" fill="var(--illu-wood)" stroke="var(--on-surface)" stroke-width="3.2"/>
+            <polygon points="60,56 68,61 68,71 60,76 52,71 52,61" fill="var(--illu-honey-dark)" opacity="0.4"/>
+          </svg>`;
+        case `yogurt`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="94" rx="40" ry="7" fill="var(--surface-container-high)"/>
+            <path d="M26 52c8-12 20-16 34-16s26 4 34 16H26z" fill="var(--illu-yogurt)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M48 44c6-4 18-4 24 0" fill="none" stroke="var(--outline-variant)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 52h80c0 24-16 38-40 38S20 76 20 52z" fill="var(--illu-yogurt-bowl)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M34 64h52" stroke="var(--surface-container-low)" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+          </svg>`;
+        case `su`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="98" rx="30" ry="6" fill="var(--surface-container-high)"/>
+            <path d="M34 26h52l-6 68a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4l-6-68z" fill="var(--illu-glass)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M38 46c7-4 14 4 22 0s15 4 22 0l-4 46H42l-4-46z" fill="var(--illu-water)"/>
+            <circle cx="52" cy="64" r="3.5" fill="var(--surface-container-low)"/>
+            <circle cx="67" cy="74" r="4.5" fill="var(--surface-container-low)"/>
+            <circle cx="58" cy="82" r="2.5" fill="var(--surface-container-low)"/>
+          </svg>`;
+        case `sut`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="98" rx="34" ry="6.5" fill="var(--surface-container-high)"/>
+            <path d="M38 38l10-14h24l10 14v54a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4V38z" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M38 40h44v14H38z" fill="var(--illu-milk-box)"/>
+            <path d="M60 62c-7 9-10 13-10 18a10 10 0 0 0 20 0c0-5-3-9-10-18z" fill="var(--illu-water)" stroke="var(--on-surface)" stroke-width="2.5"/>
+          </svg>`;
+        case `portakal_suyu`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="98" rx="32" ry="6" fill="var(--surface-container-high)"/>
+            <circle cx="82" cy="34" r="14" fill="var(--illu-orange)" stroke="var(--on-surface)" stroke-width="3"/>
+            <circle cx="82" cy="34" r="9" fill="var(--illu-bread-hi)"/>
+            <path d="M46 16l10 4-4 20" fill="none" stroke="var(--primary)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M35 34h50l-6 60a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4l-6-60z" fill="var(--illu-glass)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M38 48c7-3 15 3 22 0s15 3 22 0l-4 44H42l-4-44z" fill="var(--illu-orange)"/>
+            <path d="M46 60l2 22" stroke="var(--illu-orange-deep)" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+          </svg>`;
+        case `cay`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="60" cy="95" rx="38" ry="7" fill="var(--illu-plate)" stroke="var(--on-surface)" stroke-width="3.2"/>
+            <path d="M46 24c-3-5 3-9 0-13M60 22c-3-5 3-9 0-13M74 24c-3-5 3-9 0-13" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M42 34h36c-2 14-8 20-8 28 0 10 8 18 4 28H46c-4-10 4-18 4-28 0-8-6-14-8-28z" fill="var(--illu-glass)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M45 46h30c-3 8-7 13-7 20 0 8 5 14 3 21H49c-2-7 3-13 3-21 0-7-4-12-7-20z" fill="var(--illu-tea)"/>
+            <ellipse cx="60" cy="46" rx="14" ry="3.5" fill="var(--illu-tea-light)"/>
+          </svg>`;
+        case `kahve`:
+          return `<svg viewBox="0 0 120 120">
+            <ellipse cx="58" cy="94" rx="38" ry="7" fill="var(--illu-plate)" stroke="var(--on-surface)" stroke-width="3.2"/>
+            <path d="M46 26c-3-5 3-9 0-13M60 24c-3-5 3-9 0-13" fill="none" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M84 48h8c7 0 11 5 11 12s-4 12-11 12h-8" fill="none" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M30 40h54v28c0 15-12 24-27 24s-27-9-27-24V40z" fill="var(--illu-cup)" stroke="var(--on-surface)" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="57" cy="40" rx="27" ry="8" fill="var(--illu-coffee)" stroke="var(--on-surface)" stroke-width="3.2"/>
+            <path d="M46 40c4-3 18-3 22 0" fill="none" stroke="var(--illu-coffee-foam)" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+        default:
+          return ``;
+      }
+    }
+
+    /* Game State */
+    let deck = [];
+    let currentIndex = 0;
+    let foodWords = [];
+    let drinkWords = [];
+    let wrongAttemptsOnCurrent = 0;
+    let firstTryCorrect = 0;
+    let bestScore = 0;
+    let isLocked = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    /* Drag State */
+    let dragActive = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let currentDragX = 0;
+    let currentDragY = 0;
+
+    /* Web Audio API Synthesizer (no external files) */
+    function initAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(function () {});
+      }
+    }
+
+    function playTone(freq, startTime, duration, type, volume) {
+      if (!audioCtx || !soundEnabled) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || `sine`;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(volume || 0.16, startTime + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playStartSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      playTone(523.25, now, 0.14, `triangle`, 0.14);
+      playTone(659.25, now + 0.08, 0.14, `triangle`, 0.15);
+      playTone(783.99, now + 0.16, 0.24, `triangle`, 0.16);
+    }
+
+    function playCorrectSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let i = 0; i < notes.length; i++) {
+        playTone(notes[i], now + i * 0.068, 0.22, `triangle`, 0.16);
+      }
+    }
+
+    function playWrongSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      playTone(329.63, now, 0.16, `sine`, 0.13);
+      playTone(261.63, now + 0.12, 0.22, `sine`, 0.12);
+    }
+
+    function playVictorySound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const melody = [
+        { f: 523.25, t: 0, d: 0.14 },
+        { f: 659.25, t: 0.1, d: 0.14 },
+        { f: 783.99, t: 0.2, d: 0.14 },
+        { f: 1046.5, t: 0.32, d: 0.38 }
+      ];
+      for (let i = 0; i < melody.length; i++) {
+        playTone(melody[i].f, now + melody[i].t, melody[i].d, `triangle`, 0.17);
+      }
+    }
+
+    function shuffleArray(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function capitalizeFirst(str) {
+      if (!str) return ``;
+      return str.charAt(0).toLocaleUpperCase(`tr-TR`) + str.slice(1);
+    }
+
+    function showScreen(screenId) {
+      const screens = [`screen-start`, `screen-game`, `screen-end`];
+      for (let i = 0; i < screens.length; i++) {
+        const el = document.getElementById(screens[i]);
+        if (el) {
+          if (screens[i] === screenId) {
+            el.classList.remove(`hidden`);
+          } else {
+            el.classList.add(`hidden`);
+          }
+        }
+      }
+      const restartTop = document.getElementById(`btn-restart-top`);
+      if (restartTop) {
+        restartTop.style.display = screenId === `screen-start` ? `none` : `inline-flex`;
+      }
+    }
+
+    function renderDots() {
+      const foodDotsEl = document.getElementById(`food-dots`);
+      const drinkDotsEl = document.getElementById(`drink-dots`);
+      if (foodDotsEl) {
+        let html = ``;
+        for (let i = 0; i < 9; i++) {
+          html += `<span class="dot${i < foodWords.length ? ` filled` : ``}"></span>`;
+        }
+        foodDotsEl.innerHTML = html;
+      }
+      if (drinkDotsEl) {
+        let html = ``;
+        for (let i = 0; i < 5; i++) {
+          html += `<span class="dot${i < drinkWords.length ? ` filled` : ``}"></span>`;
+        }
+        drinkDotsEl.innerHTML = html;
+      }
+    }
+
+    function updateHud() {
+      const totalDone = foodWords.length + drinkWords.length;
+      const fillEl = document.getElementById(`progress-fill`);
+      const countEl = document.getElementById(`progress-count`);
+      const barWrap = document.getElementById(`progress-bar-wrap`);
+      const foodCountEl = document.getElementById(`food-count`);
+      const drinkCountEl = document.getElementById(`drink-count`);
+      const foodLastEl = document.getElementById(`food-last`);
+      const drinkLastEl = document.getElementById(`drink-last`);
+
+      if (fillEl) fillEl.style.width = `${Math.round((totalDone / ITEMS.length) * 100)}%`;
+      if (countEl) countEl.textContent = `${totalDone} / ${ITEMS.length}`;
+      if (barWrap) barWrap.setAttribute(`aria-valuenow`, String(totalDone));
+      if (foodCountEl) foodCountEl.textContent = `${foodWords.length} / 9`;
+      if (drinkCountEl) drinkCountEl.textContent = `${drinkWords.length} / 5`;
+
+      if (foodLastEl) {
+        foodLastEl.textContent = foodWords.length > 0 ? `Son eklenen: ${foodWords[foodWords.length - 1]}` : `9 kelime`;
+      }
+      if (drinkLastEl) {
+        drinkLastEl.textContent = drinkWords.length > 0 ? `Son eklenen: ${drinkWords[drinkWords.length - 1]}` : `5 kelime`;
+      }
+
+      renderDots();
+    }
+
+    function setFeedback(text, stateClass) {
+      const pill = document.getElementById(`feedback-pill`);
+      if (!pill) return;
+      pill.textContent = text;
+      pill.classList.remove(`correct`, `wrong`);
+      if (stateClass) {
+        pill.classList.add(stateClass);
+      }
+    }
+
+    function renderActiveCard() {
+      if (currentIndex >= deck.length) {
+        finishGame();
+        return;
+      }
+      const item = deck[currentIndex];
+      const card = document.getElementById(`active-card`);
+      const illu = document.getElementById(`item-illustration`);
+      const wordEl = document.getElementById(`item-word`);
+
+      if (illu) illu.innerHTML = getItemSvg(item.id);
+      if (wordEl) wordEl.textContent = item.word;
+
+      if (card) {
+        card.style.transform = ``;
+        card.classList.remove(`fly-success`, `shake`, `pop-in`);
+        void card.offsetWidth;
+        card.classList.add(`pop-in`);
+      }
+
+      wrongAttemptsOnCurrent = 0;
+      setFeedback(`Kartı sürükle ya da bir kutu seç!`, ``);
+      isLocked = false;
+    }
+
+    function startGame() {
+      initAudio();
+      playStartSound();
+      resetGameState();
+      showScreen(`screen-game`);
+      renderActiveCard();
+    }
+
+    function restartGame() {
+      initAudio();
+      playStartSound();
+      resetGameState();
+      showScreen(`screen-game`);
+      renderActiveCard();
+    }
+
+    function resetGameState() {
+      deck = shuffleArray(ITEMS);
+      currentIndex = 0;
+      foodWords = [];
+      drinkWords = [];
+      wrongAttemptsOnCurrent = 0;
+      firstTryCorrect = 0;
+      isLocked = false;
+      updateHud();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        initAudio();
+        playStartSound();
+      }
+      const onIcon = document.getElementById(`icon-sound-on`);
+      const offIcon = document.getElementById(`icon-sound-off`);
+      const label = document.getElementById(`sound-label`);
+      const btn = document.getElementById(`btn-sound`);
+
+      if (onIcon) onIcon.style.display = soundEnabled ? `block` : `none`;
+      if (offIcon) offIcon.style.display = soundEnabled ? `none` : `block`;
+      if (label) label.textContent = soundEnabled ? `Ses Açık` : `Ses Kapalı`;
+      if (btn) {
+        if (soundEnabled) btn.classList.remove(`muted`);
+        else btn.classList.add(`muted`);
+      }
+    }
+
+    function submitAnswer(chosenCategory) {
+      if (isLocked || currentIndex >= deck.length) return;
+      initAudio();
+
+      const item = deck[currentIndex];
+      const card = document.getElementById(`active-card`);
+      const targetEl = document.getElementById(chosenCategory === `yiyecek` ? `zone-food` : `zone-drink`);
+
+      if (item.category === chosenCategory) {
+        isLocked = true;
+        playCorrectSound();
+
+        if (wrongAttemptsOnCurrent === 0) {
+          firstTryCorrect += 1;
+        }
+
+        if (chosenCategory === `yiyecek`) {
+          foodWords.push(item.word);
+          setFeedback(`Harika! ${capitalizeFirst(item.word)} bir yiyecektir.`, `correct`);
+        } else {
+          drinkWords.push(item.word);
+          setFeedback(`Süper! ${capitalizeFirst(item.word)} bir içecektir.`, `correct`);
+        }
+
+        if (card) card.classList.add(`fly-success`);
+        if (targetEl) {
+          targetEl.classList.remove(`celebrate`);
+          void targetEl.offsetWidth;
+          targetEl.classList.add(`celebrate`);
+        }
+
+        updateHud();
+
+        setTimeout(function () {
+          currentIndex += 1;
+          renderActiveCard();
+        }, 820);
+      } else {
+        wrongAttemptsOnCurrent += 1;
+        playWrongSound();
+        setFeedback(`Tekrar dene! ${capitalizeFirst(item.word)} yiyecek mi, içecek mi?`, `wrong`);
+
+        if (card) {
+          card.style.transform = ``;
+          card.classList.remove(`shake`);
+          void card.offsetWidth;
+          card.classList.add(`shake`);
+        }
+      }
+    }
+
+    async function finishGame() {
+      playVictorySound();
+      showScreen(`screen-end`);
+
+      const statsEl = document.getElementById(`end-stats`);
+      if (statsEl) {
+        statsEl.innerHTML = `14 kelimenin tamamını ayırdın! İlk denemede <strong>${firstTryCorrect}</strong> doğru.`;
+      }
+
+      /* Compute 1 to 3 stars */
+      const earnedCount = firstTryCorrect >= 12 ? 3 : (firstTryCorrect >= 8 ? 2 : 1);
+      const starsRow = document.getElementById(`stars-row`);
+      if (starsRow) {
+        const starIcons = starsRow.querySelectorAll(`.star-icon`);
+        for (let i = 0; i < starIcons.length; i++) {
+          if (i < earnedCount) starIcons[i].classList.add(`earned`);
+          else starIcons[i].classList.remove(`earned`);
+        }
+      }
+
+      const foodChips = document.getElementById(`summary-food-chips`);
+      const drinkChips = document.getElementById(`summary-drink-chips`);
+      if (foodChips) {
+        foodChips.innerHTML = foodWords.map(function (w) {
+          return `<span class="word-chip">${w}</span>`;
+        }).join(``);
+      }
+      if (drinkChips) {
+        drinkChips.innerHTML = drinkWords.map(function (w) {
+          return `<span class="word-chip">${w}</span>`;
+        }).join(``);
+      }
+
+      if (firstTryCorrect > bestScore) {
+        bestScore = firstTryCorrect;
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({ bestScore: bestScore, lastScore: firstTryCorrect });
+        } catch (err) {
+          /* ignore persistence errors */
+        }
+      }
+    }
+
+    /* Pointer Drag-and-Drop on Active Card */
+    function setupDragAndDrop() {
+      const card = document.getElementById(`active-card`);
+      const zoneFood = document.getElementById(`zone-food`);
+      const zoneDrink = document.getElementById(`zone-drink`);
+      if (!card || !zoneFood || !zoneDrink) return;
+
+      function getHoveredZone(clientX, clientY) {
+        const fRect = zoneFood.getBoundingClientRect();
+        if (clientX >= fRect.left && clientX <= fRect.right && clientY >= fRect.top && clientY <= fRect.bottom) {
+          return `yiyecek`;
+        }
+        const dRect = zoneDrink.getBoundingClientRect();
+        if (clientX >= dRect.left && clientX <= dRect.right && clientY >= dRect.top && clientY <= dRect.bottom) {
+          return `icecek`;
+        }
+        return null;
+      }
+
+      function clearHover() {
+        zoneFood.classList.remove(`drag-over`);
+        zoneDrink.classList.remove(`drag-over`);
+      }
+
+      card.addEventListener(`pointerdown`, function (e) {
+        if (isLocked) return;
+        initAudio();
+        dragActive = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        currentDragX = 0;
+        currentDragY = 0;
+        card.classList.add(`dragging`);
+        if (card.setPointerCapture) {
+          try { card.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      card.addEventListener(`pointermove`, function (e) {
+        if (!dragActive || isLocked) return;
+        currentDragX = e.clientX - dragStartX;
+        currentDragY = e.clientY - dragStartY;
+        const tilt = Math.max(-10, Math.min(10, currentDragX * 0.05));
+        card.style.transform = `translate3d(${currentDragX}px, ${currentDragY}px, 0) rotate(${tilt}deg) scale(1.03)`;
+
+        clearHover();
+        const hovered = getHoveredZone(e.clientX, e.clientY);
+        if (hovered === `yiyecek`) zoneFood.classList.add(`drag-over`);
+        if (hovered === `icecek`) zoneDrink.classList.add(`drag-over`);
+      });
+
+      function endDrag(e) {
+        if (!dragActive) return;
+        dragActive = false;
+        card.classList.remove(`dragging`);
+        clearHover();
+
+        const movedDist = Math.hypot(currentDragX, currentDragY);
+        const hovered = movedDist > 12 ? getHoveredZone(e.clientX, e.clientY) : null;
+
+        if (hovered) {
+          submitAnswer(hovered);
+        } else {
+          card.style.transform = ``;
+        }
+      }
+
+      card.addEventListener(`pointerup`, endDrag);
+      card.addEventListener(`pointercancel`, endDrag);
+    }
+
+    /* Keyboard Support */
+    document.addEventListener(`keydown`, function (e) {
+      const gameScreen = document.getElementById(`screen-game`);
+      if (!gameScreen || gameScreen.classList.contains(`hidden`) || isLocked) return;
+      if (e.key === `ArrowLeft` || e.key === `1`) {
+        e.preventDefault();
+        submitAnswer(`yiyecek`);
+      } else if (e.key === `ArrowRight` || e.key === `2`) {
+        e.preventDefault();
+        submitAnswer(`icecek`);
+      }
+    });
+
+    /* App Initialization */
+    async function initApp() {
+      setupDragAndDrop();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved.bestScore === `number` && saved.bestScore > 0) {
+            bestScore = saved.bestScore;
+            const hint = document.getElementById(`start-best-score`);
+            if (hint) {
+              hint.textContent = `En iyi skorun: 14 soruda ${bestScore} ilk deneme doğrusu!`;
+            }
+          }
+        } catch (err) {
+          /* ignore state load errors */
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
