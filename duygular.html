@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Değerlerimiz ve Duygularımız - 2. Sınıf</title>
+  <!-- خط مناسب وواضح للأطفال -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       إعدادات عامة ومنع التمرير بالكامل ليتناسب مع جميع الشاشات والسبورة الذكية
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #fff6e5 0%, #e0f4ff 50%, #f3e8ff 100%);
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* الحاوية الرئيسية للعبة */
+    .app-container {
+      width: min(94vw, 860px);
+      height: min(94dvh, 720px);
+      background: #ffffff;
+      border-radius: clamp(20px, 3vw, 34px);
+      box-shadow: 0 18px 40px rgba(45, 55, 72, 0.14), 0 0 0 6px rgba(255, 255, 255, 0.7);
+      padding: clamp(14px, 2.5vh, 28px) clamp(16px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* الشاشات (البداية، اللعب، النتيجة) */
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       شاشة البداية (Start Screen)
+       ========================================================================== */
+    #start-screen {
+      justify-content: center;
+      gap: clamp(14px, 2.6vh, 26px);
+      text-align: center;
+    }
+
+    .badge-grade {
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2.2vh, 1.25rem);
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 3px solid #facc15;
+      box-shadow: 0 4px 0 #eab308;
+    }
+
+    .game-title {
+      font-size: clamp(1.8rem, 4.8vh, 3.2rem);
+      font-weight: 900;
+      color: #1e3a8a;
+      line-height: 1.2;
+      text-shadow: 2px 3px 0px #dbeafe;
+    }
+
+    .game-instruction {
+      font-size: clamp(1rem, 2.3vh, 1.35rem);
+      font-weight: 800;
+      color: #475569;
+      max-width: 560px;
+      line-height: 1.4;
+      background: #f8fafc;
+      padding: clamp(10px, 1.6vh, 14px) clamp(16px, 3vw, 24px);
+      border-radius: 18px;
+      border: 2px dashed #cbd5e1;
+    }
+
+    .hero-icons {
+      display: flex;
+      gap: clamp(10px, 2vw, 20px);
+      font-size: clamp(2.2rem, 5.2vh, 3.6rem);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 24px;
+      padding: clamp(14px, 2.4vh, 22px) clamp(34px, 6vw, 60px);
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1.3rem, 3.2vh, 2rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #15803d, 0 14px 24px rgba(22, 163, 74, 0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #15803d, 0 16px 28px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    /* ==========================================================================
+       شاشة اللعب (Game Screen)
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 999px;
+      padding: clamp(5px, 1vh, 9px) clamp(14px, 2.2vw, 20px);
+      font-size: clamp(0.95rem, 2.1vh, 1.2rem);
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: clamp(12px, 1.8vh, 16px);
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* منطقة الصورة وزر إعادة الصوت */
+    .media-area {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.5vh, 14px);
+      padding: 6px 0;
+    }
+
+    .image-frame {
+      height: clamp(150px, 36vh, 290px);
+      aspect-ratio: 16 / 10;
+      max-width: 94%;
+      background: #f8fafc;
+      border: 4px solid #93c5fd;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.12), inset 0 2px 8px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 18px;
+    }
+
+    .image-frame svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+    }
+
+    /* زر إعادة تشغيل الصوت */
+    .btn-audio {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(8px, 1.4vh, 12px) clamp(18px, 3vw, 28px);
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(0.95rem, 2.2vh, 1.25rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 0 #0369a1;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-audio:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .btn-audio.playing {
+      animation: pulseAudio 0.8s infinite alternate;
+    }
+
+    @keyframes pulseAudio {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* خيارات الإجابة الثلاثة */
+    .choices-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 2vw, 18px);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .choices-grid {
+        grid-template-columns: 1fr;
+        gap: clamp(8px, 1.3vh, 12px);
+      }
+      .image-frame {
+        height: clamp(120px, 25vh, 185px);
+      }
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 4px solid #cbd5e1;
+      border-radius: 20px;
+      padding: clamp(12px, 2.1vh, 20px) 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1.15rem, 2.8vh, 1.7rem);
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #cbd5e1;
+      transition: all 0.15s ease;
+      text-transform: lowercase;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #60a5fa;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #94a3b8;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    /* حالة الإجابة الصحيحة */
+    .choice-btn.correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      box-shadow: 0 6px 0 #15803d !important;
+      transform: scale(1.03);
+    }
+
+    /* حالة الإجابة الخاطئة */
+    .choice-btn.wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      box-shadow: 0 6px 0 #b91c1c !important;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* شريط التحكم السفلي (يظهر زر السؤال التالي عند الخطأ) */
+    .footer-action {
+      width: 100%;
+      height: clamp(46px, 7vh, 62px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-next {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(10px, 1.6vh, 14px) clamp(26px, 4.5vw, 40px);
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1.05rem, 2.4vh, 1.35rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #b45309;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: popIn 0.25s ease;
+    }
+
+    .btn-next.visible {
+      display: inline-flex;
+    }
+
+    .btn-next:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       شاشة النتيجة النهائية (End Screen)
+       ========================================================================== */
+    #end-screen {
+      justify-content: center;
+      gap: clamp(14px, 2.8vh, 26px);
+      text-align: center;
+    }
+
+    .stars-display {
+      font-size: clamp(2.5rem, 6.5vh, 4.2rem);
+      letter-spacing: 6px;
+    }
+
+    .score-card {
+      background: #f0fdf4;
+      border: 4px solid #4ade80;
+      border-radius: 26px;
+      padding: clamp(14px, 2.5vh, 24px) clamp(28px, 5vw, 50px);
+      box-shadow: 0 8px 0 #22c55e;
+    }
+
+    .score-number {
+      font-size: clamp(2.4rem, 6vh, 4rem);
+      font-weight: 900;
+      color: #15803d;
+    }
+
+    .end-message {
+      font-size: clamp(1.3rem, 3.2vh, 2rem);
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    <!-- ==================== 1. شاشة البداية ==================== -->
+    <section id="start-screen" class="screen active">
+      <div class="badge-grade">2. Sınıf • Türkçe & Hayat Bilgisi</div>
+      <div class="hero-icons">❤️ 🤝 🌟 🗣️</div>
+      <h1 class="game-title">Değerlerimiz ve<br>Duygularımız</h1>
+      <p class="game-instruction">Resme bak, sesi dinle ve doğru kelimeyi seç!</p>
+      <button id="btn-start" class="btn-primary" type="button">Oyuna Başla ▶️</button>
+    </section>
+
+    <!-- ==================== 2. شاشة اللعب ==================== -->
+    <section id="game-screen" class="screen">
+      <!-- الشريط العلوي -->
+      <div class="top-bar">
+        <div class="pill">Soru: <span id="q-counter">1 / 7</span></div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="pill">⭐ <span id="score-counter">0</span></div>
+      </div>
+
+      <!-- الصورة وزر إعادة الصوت -->
+      <div class="media-area">
+        <div id="image-frame" class="image-frame"></div>
+        <button id="btn-replay-audio" class="btn-audio" type="button">
+          Sesi Tekrar Dinle 🔊
+        </button>
+      </div>
+
+      <!-- أزرار الخيارات الثلاثة -->
+      <div id="choices-grid" class="choices-grid"></div>
+
+      <!-- زر الانتقال عند الإجابة الخاطئة -->
+      <div class="footer-action">
+        <button id="btn-next" class="btn-next" type="button">
+          Sonraki Soru ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. شاشة النتيجة ==================== -->
+    <section id="end-screen" class="screen">
+      <div id="stars-display" class="stars-display">⭐⭐⭐</div>
+      <h2 id="end-message" class="end-message">Tebrikler! Harikasın!</h2>
+      <div class="score-card">
+        <div style="font-size: clamp(1rem, 2.2vh, 1.3rem); font-weight: 800; color: #166534;">Puanın</div>
+        <div id="final-score" class="score-number">7 / 7</div>
+      </div>
+      <button id="btn-restart" class="btn-primary" type="button">Tekrar Oyna 🔄</button>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       ★ منطقة التعديل للمعلم / المعلمة ★
+       أضف روابط الصور (imageUrl) وروابط الصوت (audioUrl) لكل قيمة أدناه.
+       ملاحظة: إذا تركت imageUrl فارغاً ""، ستظهر صورة كرتونية افتراضية جميلة تلقائياً!
+       ========================================================================== */
+    const QUESTIONS_DATA = [
+      {
+        id: "saygi",
+        word: "saygı",
+        imageUrl: "", // ضع رابط صورة (الاحترام) هنا مثلاً: "images/saygi.png"
+        audioUrl: "audio/9b_9807731_168_454551.mp3", // ضع رابط صوت (saygı) هنا مثلاً: "audio/saygi.mp3"
+        options: ["saygı", "yardım", "güven"]
+      },
+      {
+        id: "sevgi",
+        word: "sevgi",
+        imageUrl: "", // ضع رابط صورة (المحبة) هنا
+        audioUrl: "audio/23_9629636_168_454552.mp3", // ضع رابط صوت (sevgi) هنا
+        options: ["sevgi", "iletişim", "saygı"]
+      },
+      {
+        id: "guven",
+        word: "güven",
+        imageUrl: "", // ضع رابط صورة (الأمان / الثقة) هنا
+        audioUrl: "audio/vs_9048650_168_1319577_1.mp3", // ضع رابط صوت (güven) هنا
+        options: ["güven", "dayanışma", "sevgi"]
+      },
+      {
+        id: "yardim",
+        word: "yardım",
+        imageUrl: "", // ضع رابط صورة (المساعدة) هنا
+        audioUrl: "audio/0k_9094340_168_1202776_1.mp3", // ضع رابط صوت (yardım) هنا
+        options: ["yardım", "beraberlik", "iletişim"]
+      },
+      {
+        id: "beraberlik",
+        word: "beraberlik",
+        imageUrl: "", // ضع رابط صورة (الترابط / الوحدة) هنا
+        audioUrl: "audio/01_9102743_168_534565_1.mp3", // ضع رابط صوت (beraberlik) هنا
+        options: ["beraberlik", "saygı", "yardım"]
+      },
+      {
+        id: "iletisim",
+        word: "iletişim",
+        imageUrl: "", // ضع رابط صورة (التواصل) هنا
+        audioUrl: "audio/ja_9166848_168_1561375_1.mp3", // ضع رابط صوت (iletişim) هنا
+        options: ["iletişim", "güven", "dayanışma"]
+      },
+      {
+        id: "dayanisma",
+        word: "dayanışma",
+        imageUrl: "", // ضع رابط صورة (التضامن / التعاون) هنا
+        audioUrl: "audio/xb_9019500_168_541489_1.mp3", // ضع رابط صوت (dayanışma) هنا
+        options: ["dayanışma", "sevgi", "beraberlik"]
+      }
+    ];
+
+    /* ==========================================================================
+       رسومات كرتونية قصصية مفصّلة (SVG Storybook Illustrations) بدون أي نص
+       ========================================================================== */
+    const FALLBACK_SVGS = {
+      // 1. saygı (الاحترام): طفل مهذب يفتح الباب الخشبي للجدة ذات الشعر الرمادي والنظارات والعكاز
+      saygi: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wallSaygi" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFBEB"/>
+              <stop offset="100%" stop-color="#FEF3C7"/>
+            </linearGradient>
+            <linearGradient id="woodDoor" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#D97706"/>
+              <stop offset="100%" stop-color="#92400E"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="162" fill="url(#wallSaygi)"/>
+          <rect y="162" width="320" height="38" fill="#E5E7EB"/>
+          <line x1="0" y1="162" x2="320" y2="162" stroke="#D1D5DB" stroke-width="2"/>
+          <rect x="34" y="22" width="88" height="140" rx="4" fill="#FEF9C3" stroke="#78350F" stroke-width="4"/>
+          <polygon points="122,22 168,34 168,154 122,162" fill="url(#woodDoor)" stroke="#78350F" stroke-width="3"/>
+          <circle cx="156" cy="96" r="4" fill="#FDE047"/>
+          <g transform="translate(88, 56)">
+            <rect x="14" y="76" width="10" height="24" rx="4" fill="#1E3A8A"/>
+            <rect x="28" y="76" width="10" height="24" rx="4" fill="#1E3A8A"/>
+            <ellipse cx="19" cy="102" rx="8" ry="4.5" fill="#EF4444"/>
+            <ellipse cx="33" cy="102" rx="8" ry="4.5" fill="#EF4444"/>
+            <rect x="11" y="42" width="30" height="36" rx="10" fill="#3B82F6"/>
+            <path d="M38 50 Q56 44 68 42" stroke="#FDBA74" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M13 50 Q2 60 8 70" stroke="#FDBA74" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="26" cy="22" r="19" fill="#FDBA74"/>
+            <path d="M8 18 C8 2 44 2 44 18 C39 11 13 11 8 18 Z" fill="#451A03"/>
+            <circle cx="21" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="33" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="17" cy="26" r="3" fill="#FCA5A5" opacity="0.6"/>
+            <circle cx="37" cy="26" r="3" fill="#FCA5A5" opacity="0.6"/>
+            <path d="M22 28 Q27 34 32 28" stroke="#991B1B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(198, 36)">
+            <circle cx="34" cy="8" r="10" fill="#9CA3AF"/>
+            <path d="M16 84 L52 84 L56 116 L12 116 Z" fill="#4C1D95"/>
+            <rect x="22" y="116" width="8" height="10" fill="#FDBA74"/>
+            <rect x="38" y="116" width="8" height="10" fill="#FDBA74"/>
+            <ellipse cx="25" cy="127" rx="8" ry="4" fill="#374151"/>
+            <ellipse cx="41" cy="127" rx="8" ry="4" fill="#374151"/>
+            <rect x="14" y="44" width="40" height="44" rx="14" fill="#8B5CF6"/>
+            <line x1="34" y1="46" x2="34" y2="86" stroke="#DDD6FE" stroke-width="2"/>
+            <circle cx="34" cy="24" r="19" fill="#FED7AA"/>
+            <path d="M15 22 C15 6 53 6 53 22 C47 13 21 13 15 22 Z" fill="#D1D5DB"/>
+            <circle cx="27" cy="23" r="5.5" stroke="#4B5563" stroke-width="1.8" fill="#FFFFFF" fill-opacity="0.4"/>
+            <circle cx="40" cy="23" r="5.5" stroke="#4B5563" stroke-width="1.8" fill="#FFFFFF" fill-opacity="0.4"/>
+            <line x1="32.5" y1="23" x2="34.5" y2="23" stroke="#4B5563" stroke-width="1.8"/>
+            <circle cx="27" cy="23" r="1.8" fill="#1F2937"/>
+            <circle cx="40" cy="23" r="1.8" fill="#1F2937"/>
+            <path d="M29 32 Q33.5 36 38 32" stroke="#991B1B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M48 54 Q58 68 54 80" stroke="#FED7AA" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+            <path d="M54 78 L54 128 M48 78 Q54 72 60 78" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>`,
+
+      // 2. sevgi (المحبة): طفل يعانق جرواً صغيراً بمحبة وسط قلوب حمراء
+      sevgi: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skySevgi" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E0F2FE"/>
+              <stop offset="100%" stop-color="#FCE7F3"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="145" fill="url(#skySevgi)"/>
+          <ellipse cx="160" cy="175" rx="190" ry="48" fill="#86EFAC"/>
+          <path d="M76 52 C76 42 90 42 90 52 C90 42 104 42 104 52 C104 65 90 74 90 74 C90 74 76 65 76 52 Z" fill="#F43F5E"/>
+          <path d="M222 44 C222 36 233 36 233 44 C233 36 244 36 244 44 C244 54 233 61 233 61 C233 61 222 54 222 44 Z" fill="#FB7185"/>
+          <path d="M158 26 C158 19 167 19 167 26 C167 19 176 19 176 26 C176 34 167 40 167 40 C167 40 158 34 158 26 Z" fill="#E11D48"/>
+          <g transform="translate(86, 56)">
+            <rect x="14" y="88" width="38" height="16" rx="8" fill="#1D4ED8"/>
+            <ellipse cx="14" cy="96" rx="9" ry="6" fill="#EF4444"/>
+            <rect x="20" y="46" width="36" height="44" rx="14" fill="#FB923C"/>
+            <circle cx="38" cy="24" r="22" fill="#FDBA74"/>
+            <path d="M16 20 C16 0 60 0 60 20 C52 10 24 10 16 20 Z" fill="#451A03"/>
+            <path d="M28 22 Q32 17 36 22" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M43 22 Q47 17 51 22" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <circle cx="26" cy="28" r="3.5" fill="#FCA5A5" opacity="0.75"/>
+            <circle cx="52" cy="28" r="3.5" fill="#FCA5A5" opacity="0.75"/>
+            <path d="M33 31 Q39 38 46 31" stroke="#991B1B" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(156, 86)">
+            <path d="M58 54 Q74 42 70 30" stroke="#D97706" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <ellipse cx="36" cy="52" rx="24" ry="20" fill="#F59E0B"/>
+            <ellipse cx="22" cy="68" rx="9" ry="6" fill="#FBBF24"/>
+            <ellipse cx="46" cy="68" rx="9" ry="6" fill="#FBBF24"/>
+            <rect x="16" y="34" width="32" height="6" rx="3" fill="#EF4444"/>
+            <ellipse cx="12" cy="24" rx="7" ry="13" transform="rotate(18 12 24)" fill="#B45309"/>
+            <ellipse cx="50" cy="24" rx="7" ry="13" transform="rotate(-18 50 24)" fill="#B45309"/>
+            <circle cx="31" cy="22" r="19" fill="#FBBF24"/>
+            <circle cx="24" cy="19" r="2.5" fill="#1F2937"/>
+            <circle cx="38" cy="19" r="2.5" fill="#1F2937"/>
+            <ellipse cx="31" cy="25" rx="4" ry="3" fill="#1F2937"/>
+            <path d="M27 30 Q31 36 35 30" fill="#F43F5E"/>
+          </g>
+          <path d="M126 114 Q154 126 178 118" stroke="#FDBA74" stroke-width="9" stroke-linecap="round" fill="none"/>
+        </svg>`,
+
+      // 3. güven (الأمان / الثقة): صديقان يمسكان أيدي بعضهما بثقة أثناء عبور حجارة الحديقة
+      guven: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="135" fill="#DBEAFE"/>
+          <rect y="135" width="320" height="65" fill="#A7F3D0"/>
+          <circle cx="44" cy="36" r="18" fill="#FDE047"/>
+          <ellipse cx="95" cy="168" rx="28" ry="10" fill="#94A3B8" stroke="#64748B" stroke-width="2"/>
+          <ellipse cx="162" cy="174" rx="26" ry="9" fill="#94A3B8" stroke="#64748B" stroke-width="2"/>
+          <ellipse cx="226" cy="166" rx="28" ry="10" fill="#94A3B8" stroke="#64748B" stroke-width="2"/>
+          <circle cx="42" cy="158" r="5" fill="#F472B6"/><circle cx="42" cy="158" r="2" fill="#FACC15"/>
+          <circle cx="278" cy="156" r="5" fill="#FB7185"/><circle cx="278" cy="156" r="2" fill="#FACC15"/>
+          <g transform="translate(72, 48)">
+            <rect x="12" y="78" width="10" height="32" rx="4" fill="#1E40AF"/>
+            <rect x="28" y="78" width="10" height="32" rx="4" fill="#1E40AF"/>
+            <ellipse cx="17" cy="112" rx="8" ry="4.5" fill="#F97316"/>
+            <ellipse cx="33" cy="112" rx="8" ry="4.5" fill="#F97316"/>
+            <rect x="9" y="42" width="32" height="38" rx="11" fill="#EF4444"/>
+            <circle cx="25" cy="22" r="19" fill="#FDBA74"/>
+            <path d="M7 18 C7 2 43 2 43 18 C36 10 14 10 7 18 Z" fill="#1F2937"/>
+            <circle cx="20" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="31" cy="21" r="2.2" fill="#1F2937"/>
+            <path d="M21 28 Q26 34 31 28" stroke="#7F1D1D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(196, 48)">
+            <rect x="12" y="78" width="10" height="32" rx="4" fill="#065F46"/>
+            <rect x="28" y="78" width="10" height="32" rx="4" fill="#065F46"/>
+            <ellipse cx="17" cy="112" rx="8" ry="4.5" fill="#3B82F6"/>
+            <ellipse cx="33" cy="112" rx="8" ry="4.5" fill="#3B82F6"/>
+            <rect x="9" y="42" width="32" height="38" rx="11" fill="#10B981"/>
+            <circle cx="25" cy="22" r="19" fill="#FED7AA"/>
+            <path d="M6 19 C6 1 44 1 44 19 C38 9 12 9 6 19 Z" fill="#92400E"/>
+            <circle cx="19" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="30" cy="21" r="2.2" fill="#1F2937"/>
+            <path d="M20 28 Q25 34 30 28" stroke="#7F1D1D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M112 102 Q136 116 160 112" stroke="#FDBA74" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M206 102 Q184 116 160 112" stroke="#FED7AA" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <circle cx="160" cy="112" r="6" fill="#FDBA74" stroke="#EA580C" stroke-width="1.5"/>
+        </svg>`,
+
+      // 4. yardım (المساعدة): فتاة لطيفة تساعد زميلها في جمع الكتب والأقلام الساقطة على الأرض
+      yardim: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="148" fill="#F0FDF4"/>
+          <rect y="148" width="320" height="52" fill="#FDE68A"/>
+          <rect x="132" y="166" width="36" height="10" rx="2" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.5"/>
+          <rect x="138" y="157" width="34" height="9" rx="2" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/>
+          <line x1="114" y1="176" x2="128" y2="170" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+          <line x1="176" y1="174" x2="192" y2="178" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+          <g transform="translate(66, 46)">
+            <rect x="2" y="44" width="16" height="32" rx="7" fill="#EC4899"/>
+            <rect x="16" y="78" width="9" height="28" rx="4" fill="#FDBA74"/>
+            <rect x="30" y="78" width="9" height="28" rx="4" fill="#FDBA74"/>
+            <ellipse cx="20" cy="107" rx="8" ry="4" fill="#DB2777"/>
+            <ellipse cx="34" cy="107" rx="8" ry="4" fill="#DB2777"/>
+            <path d="M14 44 L40 44 L46 80 L10 80 Z" fill="#F472B6"/>
+            <circle cx="8" cy="18" r="9" fill="#78350F"/>
+            <circle cx="27" cy="22" r="19" fill="#FDBA74"/>
+            <path d="M9 18 C9 2 45 2 45 18 C38 11 16 11 9 18 Z" fill="#78350F"/>
+            <circle cx="23" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="34" cy="21" r="2.2" fill="#1F2937"/>
+            <path d="M24 28 Q29 33 34 28" stroke="#991B1B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M38 52 L66 64" stroke="#FDBA74" stroke-width="7.5" stroke-linecap="round"/>
+          </g>
+          <rect x="128" y="102" width="32" height="18" rx="3" transform="rotate(-12 128 102)" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+          <g transform="translate(186, 66)">
+            <rect x="28" y="42" width="16" height="32" rx="7" fill="#0284C7"/>
+            <rect x="12" y="44" width="30" height="34" rx="10" fill="#FACC15"/>
+            <rect x="6" y="74" width="32" height="14" rx="7" fill="#1E3A8A"/>
+            <circle cx="26" cy="22" r="19" fill="#FED7AA"/>
+            <path d="M8 18 C8 2 44 2 44 18 C37 10 15 10 8 18 Z" fill="#1F2937"/>
+            <circle cx="20" cy="21" r="2.2" fill="#1F2937"/>
+            <circle cx="31" cy="21" r="2.2" fill="#1F2937"/>
+            <path d="M20 28 Q25 34 30 28" stroke="#991B1B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M14 54 L-16 48" stroke="#FED7AA" stroke-width="7.5" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+      // 5. beraberlik (الترابط / الوحدة): أربعة أطفال متنوعون يمسكون أيدي بعضهم في حلقة مرحة
+      beraberlik: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="132" fill="#E0F2FE"/>
+          <ellipse cx="160" cy="168" rx="185" ry="52" fill="#86EFAC"/>
+          <ellipse cx="160" cy="158" rx="112" ry="20" fill="#4ADE80" opacity="0.6"/>
+          <g transform="translate(46, 56)">
+            <rect x="10" y="66" width="8" height="24" rx="3" fill="#1E3A8A"/>
+            <rect x="22" y="66" width="8" height="24" rx="3" fill="#1E3A8A"/>
+            <rect x="8" y="36" width="24" height="32" rx="9" fill="#3B82F6"/>
+            <circle cx="20" cy="18" r="15" fill="#FDBA74"/>
+            <path d="M6 15 C6 2 34 2 34 15 Z" fill="#451A03"/>
+            <circle cx="16" cy="18" r="1.8" fill="#1F2937"/><circle cx="24" cy="18" r="1.8" fill="#1F2937"/>
+            <path d="M16 23 Q20 28 24 23" stroke="#991B1B" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(108, 62)">
+            <rect x="10" y="66" width="8" height="24" rx="3" fill="#FDBA74"/>
+            <rect x="22" y="66" width="8" height="24" rx="3" fill="#FDBA74"/>
+            <path d="M8 36 L32 36 L36 68 L4 68 Z" fill="#EC4899"/>
+            <circle cx="20" cy="18" r="15" fill="#FDBA74"/>
+            <path d="M5 18 C5 2 35 2 35 18 Z" fill="#FACC15"/>
+            <circle cx="16" cy="18" r="1.8" fill="#1F2937"/><circle cx="24" cy="18" r="1.8" fill="#1F2937"/>
+            <path d="M16 23 Q20 28 24 23" stroke="#991B1B" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(172, 62)">
+            <rect x="10" y="66" width="8" height="24" rx="3" fill="#065F46"/>
+            <rect x="22" y="66" width="8" height="24" rx="3" fill="#065F46"/>
+            <rect x="8" y="36" width="24" height="32" rx="9" fill="#10B981"/>
+            <circle cx="20" cy="18" r="15" fill="#D97706"/>
+            <path d="M6 15 C6 2 34 2 34 15 Z" fill="#111827"/>
+            <circle cx="16" cy="18" r="1.8" fill="#1F2937"/><circle cx="24" cy="18" r="1.8" fill="#1F2937"/>
+            <path d="M16 23 Q20 28 24 23" stroke="#7F1D1D" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(234, 56)">
+            <rect x="10" y="66" width="8" height="24" rx="3" fill="#7C2D12"/>
+            <rect x="22" y="66" width="8" height="24" rx="3" fill="#7C2D12"/>
+            <rect x="8" y="36" width="24" height="32" rx="9" fill="#F59E0B"/>
+            <circle cx="20" cy="18" r="15" fill="#FED7AA"/>
+            <path d="M6 16 C6 2 34 2 34 16 Z" fill="#92400E"/>
+            <circle cx="16" cy="18" r="1.8" fill="#1F2937"/><circle cx="24" cy="18" r="1.8" fill="#1F2937"/>
+            <path d="M16 23 Q20 28 24 23" stroke="#991B1B" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M78 100 Q98 112 116 106" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <path d="M140 106 Q160 115 180 106" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <path d="M204 106 Q222 112 242 100" stroke="#FED7AA" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+        </svg>`,
+
+      // 6. iletişim (التواصل): طفلان يجلسان على مقعد في الحديقة ويتحدثان ويستمعان لبعضهما بود
+      iletisim: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="145" fill="#ECFDF5"/>
+          <rect y="145" width="320" height="55" fill="#A7F3D0"/>
+          <rect x="34" y="75" width="14" height="72" fill="#92400E"/>
+          <circle cx="41" cy="58" r="34" fill="#34D399"/>
+          <rect x="272" y="75" width="14" height="72" fill="#92400E"/>
+          <circle cx="279" cy="58" r="34" fill="#34D399"/>
+          <rect x="64" y="106" width="192" height="12" rx="4" fill="#B45309"/>
+          <rect x="64" y="122" width="192" height="12" rx="4" fill="#B45309"/>
+          <rect x="60" y="140" width="200" height="10" rx="4" fill="#92400E"/>
+          <rect x="74" y="104" width="10" height="66" rx="3" fill="#78350F"/>
+          <rect x="236" y="104" width="10" height="66" rx="3" fill="#78350F"/>
+          <g transform="translate(86, 52)">
+            <rect x="12" y="78" width="9" height="32" rx="4" fill="#1E40AF"/>
+            <rect x="26" y="78" width="9" height="32" rx="4" fill="#1E40AF"/>
+            <ellipse cx="17" cy="112" rx="8" ry="4" fill="#EF4444"/>
+            <ellipse cx="31" cy="112" rx="8" ry="4" fill="#EF4444"/>
+            <rect x="10" y="42" width="28" height="38" rx="10" fill="#F59E0B"/>
+            <circle cx="24" cy="22" r="18" fill="#FDBA74"/>
+            <path d="M7 18 C7 2 41 2 41 18 Z" fill="#451A03"/>
+            <circle cx="20" cy="21" r="2" fill="#1F2937"/>
+            <circle cx="30" cy="21" r="2" fill="#1F2937"/>
+            <ellipse cx="26" cy="29" rx="4.5" ry="3.2" fill="#991B1B"/>
+            <path d="M36 56 Q52 54 58 46" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M150 68 Q160 62 170 68" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M152 77 Q160 72 168 77" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <g transform="translate(184, 52)">
+            <rect x="12" y="78" width="9" height="32" rx="4" fill="#0284C7"/>
+            <rect x="26" y="78" width="9" height="32" rx="4" fill="#0284C7"/>
+            <ellipse cx="16" cy="112" rx="8" ry="4" fill="#EC4899"/>
+            <ellipse cx="30" cy="112" rx="8" ry="4" fill="#EC4899"/>
+            <rect x="10" y="42" width="28" height="38" rx="10" fill="#FB7185"/>
+            <circle cx="24" cy="22" r="18" fill="#D97706"/>
+            <path d="M6 20 C6 2 42 2 42 20 C36 12 12 12 6 20 Z" fill="#1F2937"/>
+            <circle cx="18" cy="21" r="2" fill="#1F2937"/>
+            <circle cx="28" cy="21" r="2" fill="#1F2937"/>
+            <path d="M18 28 Q23 33 28 28" stroke="#7F1D1D" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M12 56 Q2 66 14 72" stroke="#D97706" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>`,
+
+      // 7. dayanışma (التضامن / التعاون): ثلاثة أطفال يتعاونون في زراعة شتلة صغيرة وسقايتها معاً
+      dayanisma: `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="145" fill="#FEFCE8"/>
+          <rect y="145" width="320" height="55" fill="#BEF264"/>
+          <ellipse cx="160" cy="166" rx="46" ry="13" fill="#78350F"/>
+          <path d="M160 162 V106" stroke="#15803D" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="146" cy="122" rx="14" ry="7" transform="rotate(-28 146 122)" fill="#22C55E"/>
+          <ellipse cx="174" cy="116" rx="14" ry="7" transform="rotate(28 174 116)" fill="#22C55E"/>
+          <ellipse cx="160" cy="102" rx="10" ry="13" fill="#4ADE80"/>
+          <g transform="translate(46, 68)">
+            <rect x="12" y="42" width="28" height="34" rx="10" fill="#22C55E"/>
+            <rect x="10" y="72" width="32" height="14" rx="6" fill="#1E3A8A"/>
+            <circle cx="26" cy="22" r="18" fill="#FDBA74"/>
+            <path d="M8 18 C8 2 44 2 44 18 Z" fill="#B45309"/>
+            <circle cx="21" cy="21" r="2" fill="#1F2937"/><circle cx="31" cy="21" r="2" fill="#1F2937"/>
+            <path d="M21 28 Q26 33 31 28" stroke="#991B1B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M36 58 L64 78" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M62 76 L76 86 L68 92 L58 82 Z" fill="#94A3B8"/>
+          </g>
+          <g transform="translate(136, 36)">
+            <rect x="12" y="74" width="9" height="32" rx="4" fill="#0369A1"/>
+            <rect x="26" y="74" width="9" height="32" rx="4" fill="#0369A1"/>
+            <rect x="10" y="40" width="28" height="36" rx="10" fill="#FACC15"/>
+            <circle cx="24" cy="20" r="18" fill="#92400E"/>
+            <path d="M6 17 C6 2 42 2 42 17 Z" fill="#111827"/>
+            <circle cx="19" cy="20" r="2" fill="#FFFFFF"/><circle cx="29" cy="20" r="2" fill="#FFFFFF"/>
+            <path d="M19 27 Q24 32 29 27" stroke="#FCA5A5" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M12 56 L18 88" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(222, 54)">
+            <rect x="12" y="74" width="9" height="32" rx="4" fill="#1D4ED8"/>
+            <rect x="26" y="74" width="9" height="32" rx="4" fill="#1D4ED8"/>
+            <rect x="10" y="40" width="28" height="36" rx="10" fill="#FB923C"/>
+            <circle cx="24" cy="20" r="18" fill="#D97706"/>
+            <circle cx="40" cy="12" r="8" fill="#1F2937"/>
+            <path d="M6 18 C6 2 42 2 42 18 Z" fill="#1F2937"/>
+            <circle cx="18" cy="20" r="2" fill="#1F2937"/><circle cx="28" cy="20" r="2" fill="#1F2937"/>
+            <path d="M18 27 Q23 32 28 27" stroke="#7F1D1D" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M12 56 L-12 66" stroke="#D97706" stroke-width="6.5" stroke-linecap="round"/>
+            <rect x="-32" y="56" width="22" height="18" rx="4" fill="#60A5FA"/>
+            <line x1="-32" y1="64" x2="-44" y2="58" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="-48" cy="66" r="2.2" fill="#38BDF8"/>
+            <circle cx="-52" cy="74" r="2.2" fill="#38BDF8"/>
+            <circle cx="-46" cy="80" r="2.2" fill="#38BDF8"/>
+          </g>
+        </svg>`
+    };
+
+    /* ==========================================================================
+       منع أي محاولة للتمرير بعجلة الماوس أو اللمس
+       ========================================================================== */
+    window.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+    window.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+
+    /* ==========================================================================
+       مؤثرات صوتية مدمجة (Web Audio API) للإجابة الصحيحة والخاطئة بدون ملفات خارجية
+       ========================================================================== */
+    let audioCtx = null;
+
+    function initAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (err) {
+        console.warn("AudioContext init skipped:", err);
+      }
+    }
+
+    // صوت تشجيعي عند الإجابة الصحيحة
+    function playCorrectSFX() {
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+          gain.gain.setValueAtTime(0.22, audioCtx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.09);
+          osc.stop(audioCtx.currentTime + idx * 0.09 + 0.32);
+        });
+      } catch (err) {
+        console.warn("SFX error:", err);
+      }
+    }
+
+    // صوت لطيف عند الإجابة الخاطئة
+    function playWrongSFX() {
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const notes = [300, 220];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.16);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.16 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.16);
+          osc.stop(audioCtx.currentTime + idx * 0.16 + 0.3);
+        });
+      } catch (err) {
+        console.warn("SFX error:", err);
+      }
+    }
+
+    /* ==========================================================================
+       متغيرات حالة اللعبة وعناصر الواجهة
+       ========================================================================== */
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+    let autoAdvanceTimer = null;
+    let currentAudioPlayer = null;
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+
+    const qCounterEl = document.getElementById("q-counter");
+    const scoreCounterEl = document.getElementById("score-counter");
+    const progressFillEl = document.getElementById("progress-fill");
+    const imageFrameEl = document.getElementById("image-frame");
+    const btnReplayAudio = document.getElementById("btn-replay-audio");
+    const choicesGridEl = document.getElementById("choices-grid");
+    const btnNext = document.getElementById("btn-next");
+
+    const starsDisplayEl = document.getElementById("stars-display");
+    const endMessageEl = document.getElementById("end-message");
+    const finalScoreEl = document.getElementById("final-score");
+
+    // خلط المصفوفة عشوائياً (Fisher-Yates Shuffle)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // التبديل النظيف بين الشاشات
+    function showScreen(targetScreen) {
+      [startScreen, gameScreen, endScreen].forEach((screen) => {
+        screen.classList.remove("active");
+      });
+      targetScreen.classList.add("active");
+    }
+
+    // نطق احتياطي باللغة التركية (Web Speech API)
+    function speakTurkishFallback(word) {
+      try {
+        if ("speechSynthesis" in window && word) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(word);
+          utterance.lang = "tr-TR";
+          utterance.rate = 0.85;
+          btnReplayAudio.classList.add("playing");
+          utterance.onend = () => btnReplayAudio.classList.remove("playing");
+          utterance.onerror = () => btnReplayAudio.classList.remove("playing");
+          window.speechSynthesis.speak(utterance);
+        } else {
+          btnReplayAudio.classList.add("playing");
+          setTimeout(() => btnReplayAudio.classList.remove("playing"), 600);
+        }
+      } catch (e) {
+        btnReplayAudio.classList.remove("playing");
+      }
+    }
+
+    // تشغيل صوت السؤال الحالي (من الرابط المضاف أو النطق التركي الاحتياطي)
+    function playQuestionAudio(audioUrl, fallbackWord = "") {
+      if (currentAudioPlayer) {
+        currentAudioPlayer.pause();
+        currentAudioPlayer.currentTime = 0;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      btnReplayAudio.classList.remove("playing");
+
+      if (!audioUrl || audioUrl.trim() === "") {
+        speakTurkishFallback(fallbackWord);
+        return;
+      }
+
+      try {
+        currentAudioPlayer = new Audio(audioUrl);
+        btnReplayAudio.classList.add("playing");
+        currentAudioPlayer.onended = () => btnReplayAudio.classList.remove("playing");
+        currentAudioPlayer.onerror = () => {
+          btnReplayAudio.classList.remove("playing");
+          speakTurkishFallback(fallbackWord);
+        };
+        currentAudioPlayer.play().catch(() => {
+          btnReplayAudio.classList.remove("playing");
+          speakTurkishFallback(fallbackWord);
+        });
+      } catch (e) {
+        btnReplayAudio.classList.remove("playing");
+        speakTurkishFallback(fallbackWord);
+      }
+    }
+
+    // بدء لعبة جديدة
+    function startGame() {
+      initAudioContext();
+      clearTimeout(autoAdvanceTimer);
+      shuffledQuestions = shuffleArray(QUESTIONS_DATA);
+      currentIndex = 0;
+      score = 0;
+      scoreCounterEl.textContent = "0";
+      showScreen(gameScreen);
+      loadQuestion();
+    }
+
+    // تحميل السؤال الحالي
+    function loadQuestion() {
+      isAnswered = false;
+      clearTimeout(autoAdvanceTimer);
+      btnNext.classList.remove("visible");
+
+      const total = shuffledQuestions.length;
+      const currentItem = shuffledQuestions[currentIndex];
+
+      // تحديث العداد وشريط التقدم
+      qCounterEl.textContent = `${currentIndex + 1} / ${total}`;
+      progressFillEl.style.width = `${(currentIndex / total) * 100}%`;
+
+      // عرض الصورة (الرابط المخصص أو الرسم الكرتوني الافتراضي عند عدم وجود رابط)
+      imageFrameEl.innerHTML = "";
+      if (currentItem.imageUrl && currentItem.imageUrl.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = currentItem.imageUrl;
+        img.alt = "Değer görseli";
+        img.onerror = () => {
+          imageFrameEl.innerHTML = FALLBACK_SVGS[currentItem.id] || "";
+        };
+        imageFrameEl.appendChild(img);
+      } else {
+        imageFrameEl.innerHTML = FALLBACK_SVGS[currentItem.id] || "";
+      }
+
+      // تشغيل الصوت تلقائياً وربط زر الإعادة
+      playQuestionAudio(currentItem.audioUrl, currentItem.word);
+      btnReplayAudio.onclick = () => playQuestionAudio(currentItem.audioUrl, currentItem.word);
+
+      // تجهيز 3 خيارات عشوائية
+      const rawOptions = Array.isArray(currentItem.options) && currentItem.options.length === 3
+        ? currentItem.options
+        : [
+            currentItem.word,
+            ...shuffleArray(QUESTIONS_DATA.filter((item) => item.id !== currentItem.id))
+              .slice(0, 2)
+              .map((item) => item.word)
+          ];
+
+      const shuffledOptions = shuffleArray(rawOptions);
+
+      choicesGridEl.innerHTML = "";
+      shuffledOptions.forEach((optWord) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = optWord;
+        btn.dataset.word = optWord;
+        btn.onclick = () => handleAnswer(btn, optWord === currentItem.word, currentItem.word);
+        choicesGridEl.appendChild(btn);
+      });
+    }
+
+    // معالجة اختيار الطالب
+    function handleAnswer(selectedBtn, isCorrect, correctWord) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const allButtons = choicesGridEl.querySelectorAll(".choice-btn");
+      allButtons.forEach((b) => (b.disabled = true));
+
+      if (isCorrect) {
+        // الإجابة صحيحة: تلوين بالأخضر + صوت تشجيعي + انتقال تلقائي بعد 1.2 ثانية
+        selectedBtn.classList.add("correct");
+        score++;
+        scoreCounterEl.textContent = String(score);
+        playCorrectSFX();
+
+        autoAdvanceTimer = setTimeout(() => {
+          goToNextQuestion();
+        }, 1200);
+      } else {
+        // الإجابة خاطئة: تلوين الخاطئ بالأحمر + إظهار الصحيح بالأخضر + انتظار الضغط على زر التالي
+        selectedBtn.classList.add("wrong");
+        allButtons.forEach((b) => {
+          if (b.dataset.word === correctWord) {
+            b.classList.add("correct");
+          }
+        });
+        playWrongSFX();
+        btnNext.classList.add("visible");
+      }
+    }
+
+    // الانتقال للسؤال التالي أو شاشة النهاية
+    function goToNextQuestion() {
+      clearTimeout(autoAdvanceTimer);
+      if (currentAudioPlayer) {
+        currentAudioPlayer.pause();
+      }
+      currentIndex++;
+      if (currentIndex < shuffledQuestions.length) {
+        loadQuestion();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    // عرض النتيجة النهائية
+    function showEndScreen() {
+      progressFillEl.style.width = "100%";
+      const total = shuffledQuestions.length;
+      finalScoreEl.textContent = `${score} / ${total}`;
+
+      if (score === total) {
+        starsDisplayEl.textContent = "⭐⭐⭐";
+        endMessageEl.textContent = "Mükemmel! Hepsini Bildin! 🎉";
+      } else if (score >= Math.ceil(total / 2)) {
+        starsDisplayEl.textContent = "⭐⭐";
+        endMessageEl.textContent = "Tebrikler! Çok İyisin! 👏";
+      } else {
+        starsDisplayEl.textContent = "⭐";
+        endMessageEl.textContent = "Güzel Deneme! Tekrar Oynayalım! 💪";
+      }
+
+      playCorrectSFX();
+      showScreen(endScreen);
+    }
+
+    // ربط أزرار التحكم الأساسية
+    document.getElementById("btn-start").addEventListener("click", startGame);
+    document.getElementById("btn-next").addEventListener("click", goToNextQuestion);
+    document.getElementById("btn-restart").addEventListener("click", startGame);
+  </script>
+</body>
+</html>
