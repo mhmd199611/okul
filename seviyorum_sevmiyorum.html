@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Seviyorum - Sevmiyorum</title>
+  <style>
+    /* ==========================================================================
+       1. TEMEL AYARLAR VE EKRAN SIĞDIRMA (ZERO SCROLL - 100dvh)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', 'Comic Sans MS', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 50%, #ffecd2 100%);
+      color: #2d3436;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Arka plan dekoratif kabarcıklar */
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-shapes span {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      animation: floatSlow 12s infinite ease-in-out alternate;
+    }
+    .bg-shapes span:nth-child(1) { width: 22vmax; height: 22vmax; top: -5%; left: -5%; }
+    .bg-shapes span:nth-child(2) { width: 18vmax; height: 18vmax; bottom: -4%; right: -3%; animation-delay: -3s; }
+    .bg-shapes span:nth-child(3) { width: 12vmax; height: 12vmax; top: 15%; right: 8%; animation-delay: -6s; }
+    .bg-shapes span:nth-child(4) { width: 14vmax; height: 14vmax; bottom: 12%; left: 6%; animation-delay: -9s; }
+
+    @keyframes floatSlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, -20px) scale(1.08); }
+    }
+
+    /* Ana Oyun Konteyneri */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 960px;
+      padding: clamp(10px, 2vh, 22px) clamp(12px, 3vw, 28px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Ekran geçişleri */
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeScaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       2. BAŞLANGIÇ EKRANI (START SCREEN)
+       ========================================================================== */
+    .start-card {
+      margin: auto;
+      width: 100%;
+      max-width: 620px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: clamp(24px, 4vw, 38px);
+      padding: clamp(20px, 4vh, 44px) clamp(18px, 4vw, 40px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12), 0 0 0 6px rgba(255, 255, 255, 0.65);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2.5vh, 24px);
+    }
+
+    .hero-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 24px);
+      font-size: clamp(2.8rem, 8vh, 4.8rem);
+      line-height: 1;
+    }
+    .hero-icons span {
+      display: inline-block;
+      animation: bounceItem 2s infinite ease-in-out;
+    }
+    .hero-icons span:nth-child(2) { animation-delay: 0.3s; }
+    .hero-icons span:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes bounceItem {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .game-title {
+      font-size: clamp(1.8rem, 5.2vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+    }
+    .title-like { color: #00b894; }
+    .title-dash { color: #b2bec3; margin: 0 6px; }
+    .title-dislike { color: #ff4757; }
+
+    .game-subtitle {
+      font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+      font-weight: 700;
+      color: #636e72;
+      background: #f1f2f6;
+      padding: 8px 22px;
+      border-radius: 999px;
+    }
+
+    .btn-primary {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: linear-gradient(180deg, #ff9f43 0%, #ee5253 100%);
+      color: #fff;
+      font-size: clamp(1.35rem, 3.5vw, 2rem);
+      font-weight: 900;
+      padding: clamp(14px, 2.4vh, 22px) clamp(34px, 7vw, 60px);
+      border-radius: 999px;
+      box-shadow: 0 8px 0 #c23616, 0 15px 25px rgba(238, 82, 83, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #c23616, 0 18px 28px rgba(238, 82, 83, 0.42);
+    }
+    .btn-primary:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #c23616, 0 6px 12px rgba(238, 82, 83, 0.3);
+    }
+
+    /* ==========================================================================
+       3. OYUN EKRANI (GAMEPLAY SCREEN)
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: clamp(8px, 1.4vh, 14px) clamp(14px, 2.5vw, 22px);
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+      flex-shrink: 0;
+    }
+
+    .question-badge {
+      font-size: clamp(1rem, 2.4vw, 1.35rem);
+      font-weight: 900;
+      color: #2d3436;
+      white-space: nowrap;
+      background: #ffeaa7;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: clamp(12px, 2vh, 18px);
+      background: #dfe6e9;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #00b894, #55efc4);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sound-btn {
+      cursor: pointer;
+      border: none;
+      background: #f1f2f6;
+      width: clamp(38px, 5.5vh, 46px);
+      height: clamp(38px, 5.5vh, 46px);
+      border-radius: 50%;
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .sound-btn:active { transform: scale(0.9); }
+
+    /* Orta Yiyecek Kartı */
+    .food-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: clamp(10px, 2vh, 18px) 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: clamp(24px, 4vw, 36px);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.1), 0 0 0 5px rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: clamp(10px, 2vh, 20px);
+      padding: clamp(14px, 2.8vh, 28px);
+      position: relative;
+      overflow: hidden;
+      min-height: 0; /* Flex daralmasına izin ver */
+    }
+
+    .food-visual {
+      font-size: clamp(4.2rem, 15vh, 8.2rem);
+      line-height: 1.2;
+      padding: clamp(4px, 0.8vh, 10px) 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.12));
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .food-stage.pop .food-visual {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .food-word {
+      font-size: clamp(1.9rem, 5.5vh, 3.4rem);
+      font-weight: 900;
+      line-height: 1.2;
+      color: #2d3436;
+      margin-top: clamp(6px, 1.2vh, 14px);
+      letter-spacing: 0.5px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Geri Bildirim Cümlesi (Tahtada okuma alanı) */
+    .sentence-box {
+      margin-top: clamp(4px, 1vh, 10px);
+      min-height: clamp(46px, 7.2vh, 66px);
+      width: 94%;
+      border-radius: 20px;
+      background: #f8f9fa;
+      border: 3px dashed #dfe6e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      font-size: clamp(1.2rem, 3.2vw, 2.1rem);
+      font-weight: 800;
+      color: #636e72;
+      text-align: center;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .sentence-box.feedback-like {
+      background: #e3fcef;
+      border: 3px solid #00b894;
+      color: #006266;
+      transform: scale(1.03);
+    }
+
+    .sentence-box.feedback-dislike {
+      background: #ffe8ea;
+      border: 3px solid #ff4757;
+      color: #b33939;
+      transform: scale(1.03);
+    }
+
+    .suffix-highlight {
+      color: #d63031;
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+    .feedback-like .suffix-highlight {
+      color: #009432;
+    }
+
+    /* Alt Seçenek Butonları */
+    .choices-row {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 3vw, 24px);
+      flex-shrink: 0;
+      padding-bottom: clamp(4px, 1vh, 10px);
+    }
+
+    .choice-btn {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      border-radius: clamp(20px, 3.5vw, 28px);
+      padding: clamp(14px, 2.6vh, 24px) clamp(10px, 2vw, 20px);
+      font-size: clamp(1.25rem, 3.4vw, 2rem);
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.5vw, 14px);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+    }
+
+    .btn-like {
+      background: linear-gradient(180deg, #2ed573 0%, #1eae53 100%);
+      box-shadow: 0 8px 0 #14803c, 0 12px 20px rgba(30, 174, 83, 0.3);
+    }
+    .btn-like:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #14803c, 0 16px 24px rgba(30, 174, 83, 0.38);
+    }
+    .btn-like:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #14803c;
+    }
+
+    .btn-dislike {
+      background: linear-gradient(180deg, #ff6b81 0%, #ee3b4b 100%);
+      box-shadow: 0 8px 0 #b82532, 0 12px 20px rgba(238, 59, 75, 0.3);
+    }
+    .btn-dislike:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #b82532, 0 16px 24px rgba(238, 59, 75, 0.38);
+    }
+    .btn-dislike:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #b82532;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+    .choice-btn.selected-pop {
+      opacity: 1 !important;
+      transform: scale(1.04);
+    }
+
+    /* ==========================================================================
+       4. BİTİŞ EKRANI (END SCREEN)
+       ========================================================================== */
+    .end-card {
+      margin: auto;
+      width: 100%;
+      max-width: 660px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: clamp(24px, 4vw, 38px);
+      padding: clamp(18px, 3.5vh, 38px) clamp(16px, 3.5vw, 36px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14), 0 0 0 6px rgba(255, 255, 255, 0.7);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2vh, 20px);
+    }
+
+    .trophy-icon {
+      font-size: clamp(3.2rem, 9vh, 5.2rem);
+      line-height: 1;
+      animation: bounceItem 1.6s infinite ease-in-out;
+    }
+
+    .end-title {
+      font-size: clamp(2rem, 5.5vw, 3.3rem);
+      font-weight: 900;
+      color: #ff9f43;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.06);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 22px);
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      flex: 1;
+      min-width: 135px;
+      padding: clamp(10px, 1.8vh, 16px) 14px;
+      border-radius: 20px;
+      font-size: clamp(1.05rem, 2.6vw, 1.4rem);
+      font-weight: 800;
+    }
+    .stat-like {
+      background: #e3fcef;
+      color: #009432;
+      border: 2px solid #55efc4;
+    }
+    .stat-dislike {
+      background: #ffe8ea;
+      color: #d63031;
+      border: 2px solid #ff7675;
+    }
+
+    .liked-preview {
+      width: 100%;
+      background: #f8f9fa;
+      border-radius: 18px;
+      padding: clamp(8px, 1.5vh, 14px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-height: 16vh;
+      overflow: hidden;
+    }
+
+    .mini-chip {
+      background: #ffffff;
+      border: 1.5px solid #dfe6e9;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      font-weight: 700;
+      color: #2d3436;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Konfeti Parçacıkları */
+    .confetti-piece {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -15px;
+      z-index: 99;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+
+    /* Çok dar mobil ekranlar için ince ayar */
+    @media (max-width: 420px) {
+      .choice-btn {
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Arka Plan Süslemeleri -->
+  <div class="bg-shapes" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="app-container">
+
+    <!-- ====================================================================
+         EKRAN 1: BAŞLANGIÇ EKRANI (START SCREEN)
+         ==================================================================== -->
+    <section id="start-screen" class="screen active">
+      <div class="start-card">
+        <div class="hero-icons" aria-hidden="true">
+          <span>🧁</span>
+          <span>😊</span>
+          <span>🍎</span>
+        </div>
+
+        <h1 class="game-title">
+          <span class="title-like">SEVİYORUM</span>
+          <span class="title-dash">-</span>
+          <span class="title-dislike">SEVMİYORUM</span>
+        </h1>
+
+        <p class="game-subtitle">Sen neyi seviyorsun? 🎤</p>
+
+        <button id="start-btn" class="btn-primary" type="button">
+          <span>▶️</span>
+          <span>Oyuna Başla</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         EKRAN 2: OYUN EKRANI (20 SORU)
+         ==================================================================== -->
+    <section id="game-screen" class="screen">
+      <!-- Üst Bilgi ve İlerleme Çubuğu -->
+      <header class="top-bar">
+        <div id="question-counter" class="question-badge">Soru 1 / 20</div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <button id="sound-toggle" class="sound-btn" type="button" aria-label="Sesi Aç/Kapat">🔊</button>
+      </header>
+
+      <!-- Orta Yiyecek / İçecek Kartı -->
+      <div id="food-stage" class="food-stage">
+        <div id="food-emoji" class="food-visual">🧁</div>
+        <div id="food-name" class="food-word">Kek</div>
+        <div id="sentence-box" class="sentence-box">
+          Sen bunu seviyor musun?
+        </div>
+      </div>
+
+      <!-- Alt Seçim Butonları -->
+      <div class="choices-row">
+        <button id="like-btn" class="choice-btn btn-like" type="button">
+          <span>❤️</span>
+          <span>Seviyorum</span>
+        </button>
+        <button id="dislike-btn" class="choice-btn btn-dislike" type="button">
+          <span>✖️</span>
+          <span>Sevmiyorum</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         EKRAN 3: BİTİŞ EKRANI (END SCREEN)
+         ==================================================================== -->
+    <section id="end-screen" class="screen">
+      <div class="end-card">
+        <div class="trophy-icon">🏆</div>
+        <h2 class="end-title">Harikasın! 🎉</h2>
+
+        <div class="stats-row">
+          <div class="stat-pill stat-like">
+            ❤️ Sevdiklerin: <span id="liked-count">0</span>
+          </div>
+          <div class="stat-pill stat-dislike">
+            ✖️ Sevmediklerin: <span id="disliked-count">0</span>
+          </div>
+        </div>
+
+        <div id="liked-preview" class="liked-preview"></div>
+
+        <button id="restart-btn" class="btn-primary" type="button">
+          <span>🔄</span>
+          <span>Tekrar Oyna</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. KELİME BANKASI (SADECE DERS KİTABINDAKİ KELİMELER VE DOĞRU BELİRTME EKLERİ)
+       ========================================================================== */
+    const WORD_BANK = [
+      { base: "Ayran", stem: "Ayran", suffix: "ı", emoji: "🥛" },
+      { base: "Bal", stem: "Bal", suffix: "ı", emoji: "🍯" },
+      { base: "Balık", stem: "Balığ", suffix: "ı", emoji: "🐟" },
+      { base: "Bisküvi", stem: "Bisküvi", suffix: "yi", emoji: "🍪" },
+      { base: "Cips", stem: "Cips", suffix: "i", emoji: "🍟" },
+      { base: "Çay", stem: "Çay", suffix: "ı", emoji: "🍵" },
+      { base: "Çikolata", stem: "Çikolata", suffix: "yı", emoji: "🍫" },
+      { base: "Çorba", stem: "Çorba", suffix: "yı", emoji: "🍲" },
+      { base: "Döner", stem: "Döner", suffix: "i", emoji: "🥙" },
+      { base: "Ekmek", stem: "Ekmeğ", suffix: "i", emoji: "🍞" },
+      { base: "Makarna", stem: "Makarna", suffix: "yı", emoji: "🍝" },
+      { base: "Meyve suyu", stem: "Meyve suyu", suffix: "nu", emoji: "🧃" },
+      { base: "Pasta", stem: "Pasta", suffix: "yı", emoji: "🎂" },
+      { base: "Peynir", stem: "Peynir", suffix: "i", emoji: "🧀" },
+      { base: "Pilav", stem: "Pilav", suffix: "ı", emoji: "🍚" },
+      { base: "Portakal", stem: "Portakal", suffix: "ı", emoji: "🍊" },
+      { base: "Portakal suyu", stem: "Portakal suyu", suffix: "nu", emoji: "🥤" },
+      { base: "Reçel", stem: "Reçel", suffix: "i", emoji: "🍓" },
+      { base: "Salata", stem: "Salata", suffix: "yı", emoji: "🥗" },
+      { base: "Sandviç", stem: "Sandviç", suffix: "i", emoji: "🥪" },
+      { base: "Su", stem: "Su", suffix: "yu", emoji: "💧" },
+      { base: "Sucuk", stem: "Sucu", suffix: "ğu", emoji: "🌭" },
+      { base: "Zeytin", stem: "Zeytin", suffix: "i", emoji: "🫒" },
+      { base: "Gofret", stem: "Gofret", suffix: "i", emoji: "🧇" },
+      { base: "Hamburger", stem: "Hamburger", suffix: "i", emoji: "🍔" },
+      { base: "Kahve", stem: "Kahve", suffix: "yi", emoji: "☕" },
+      { base: "Kebap", stem: "Kebab", suffix: "ı", emoji: "🍢" },
+      { base: "Kek", stem: "Kek", suffix: "i", emoji: "🧁" },
+      { base: "Kola", stem: "Kola", suffix: "yı", emoji: "🥤" },
+      { base: "Köfte", stem: "Köfte", suffix: "yi", emoji: "🧆" },
+      { base: "Süt", stem: "Süt", suffix: "ü", emoji: "🥛" },
+      { base: "Tavuk", stem: "Tavuğ", suffix: "u", emoji: "🍗" },
+      { base: "Tereyağı", stem: "Tereyağı", suffix: "nı", emoji: "🧈" },
+      { base: "Tost", stem: "Tost", suffix: "u", emoji: "🥪" },
+      { base: "Yoğurt", stem: "Yoğurd", suffix: "u", emoji: "🥣" },
+      { base: "Yumurta", stem: "Yumurta", suffix: "yı", emoji: "🥚" }
+    ];
+
+    const TOTAL_QUESTIONS = 20;
+
+    /* ==========================================================================
+       2. WEB AUDIO API SES SENTEZLEYİCİ (HARİCİ DOSYA YOK)
+       ========================================================================== */
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, startTime, duration, type = "sine", gainValue = 0.22) {
+        if (this.muted || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainValue, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+
+      // Başlangıç / Buton tık sesi
+      playStart() {
+        this.init();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(523.25, now, 0.14, "triangle", 0.25);        // C5
+        this.playTone(659.25, now + 0.1, 0.14, "triangle", 0.25);  // E5
+        this.playTone(783.99, now + 0.2, 0.25, "triangle", 0.28);  // G5
+      }
+
+      // "Seviyorum" için neşeli yükselen melodi
+      playLike() {
+        this.init();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(523.25, now, 0.15, "sine", 0.26);         // C5
+        this.playTone(659.25, now + 0.09, 0.15, "sine", 0.26);  // E5
+        this.playTone(783.99, now + 0.18, 0.18, "sine", 0.28);  // G5
+        this.playTone(1046.5, now + 0.28, 0.32, "triangle", 0.25); // C6
+      }
+
+      // "Sevmiyorum" için tatlı ve teşvik edici iki notalı melodi
+      playDislike() {
+        this.init();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(587.33, now, 0.16, "triangle", 0.24);       // D5
+        this.playTone(493.88, now + 0.12, 0.16, "triangle", 0.24); // B4
+        this.playTone(659.25, now + 0.25, 0.28, "sine", 0.22);    // E5 (pozitif kapanış)
+      }
+
+      // Oyun sonu kutlama melodisi
+      playFinish() {
+        this.init();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.50, 0.64];
+        notes.forEach((n, idx) => {
+          this.playTone(n, now + times[idx], 0.26, "triangle", 0.26);
+        });
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /* ==========================================================================
+       3. OYUN DURUMU VE DOM ELEMANLARI
+       ========================================================================== */
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const soundToggleBtn = document.getElementById("sound-toggle");
+
+    const questionCounter = document.getElementById("question-counter");
+    const progressFill = document.getElementById("progress-fill");
+    const foodStage = document.getElementById("food-stage");
+    const foodEmoji = document.getElementById("food-emoji");
+    const foodName = document.getElementById("food-name");
+    const sentenceBox = document.getElementById("sentence-box");
+
+    const likeBtn = document.getElementById("like-btn");
+    const dislikeBtn = document.getElementById("dislike-btn");
+
+    const likedCountEl = document.getElementById("liked-count");
+    const dislikedCountEl = document.getElementById("disliked-count");
+    const likedPreviewEl = document.getElementById("liked-preview");
+
+    let roundQuestions = [];
+    let currentIndex = 0;
+    let likedItems = [];
+    let dislikedItems = [];
+    let isTransitioning = false;
+    let nextTimer = null;
+
+    /* ==========================================================================
+       4. YARDIMCI FONKSİYONLAR
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(screenToShow) {
+      [startScreen, gameScreen, endScreen].forEach(s => s.classList.remove("active"));
+      screenToShow.classList.add("active");
+    }
+
+    function launchConfetti() {
+      const colors = ["#ff4757", "#2ed573", "#ffa502", "#1e90ff", "#ff6b81", "#eccc68"];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        piece.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    /* ==========================================================================
+       5. OYUN AKIŞI
+       ========================================================================== */
+    function startNewRound() {
+      if (nextTimer) clearTimeout(nextTimer);
+      roundQuestions = shuffleArray(WORD_BANK).slice(0, TOTAL_QUESTIONS);
+      currentIndex = 0;
+      likedItems = [];
+      dislikedItems = [];
+      isTransitioning = false;
+
+      showScreen(gameScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = roundQuestions[currentIndex];
+      const questionNumber = currentIndex + 1;
+
+      questionCounter.textContent = `Soru ${questionNumber} / ${TOTAL_QUESTIONS}`;
+      progressFill.style.width = `${(questionNumber / TOTAL_QUESTIONS) * 100}%`;
+
+      foodEmoji.textContent = item.emoji;
+      foodName.textContent = item.base;
+
+      // Kart ve cümle alanını sıfırla
+      foodStage.classList.remove("pop");
+      void foodStage.offsetWidth; // Animasyonu yeniden tetikle
+      foodStage.classList.add("pop");
+
+      sentenceBox.className = "sentence-box";
+      sentenceBox.textContent = "Sen bunu seviyor musun?";
+
+      likeBtn.disabled = false;
+      dislikeBtn.disabled = false;
+      likeBtn.classList.remove("selected-pop");
+      dislikeBtn.classList.remove("selected-pop");
+      isTransitioning = false;
+    }
+
+    function handleAnswer(isLike) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      const item = roundQuestions[currentIndex];
+      likeBtn.disabled = true;
+      dislikeBtn.disabled = true;
+
+      if (isLike) {
+        sfx.playLike();
+        likedItems.push(item);
+        likeBtn.classList.add("selected-pop");
+        sentenceBox.className = "sentence-box feedback-like";
+        sentenceBox.innerHTML = `<span>${item.stem}<span class="suffix-highlight">${item.suffix}</span> seviyorum! ❤️</span>`;
+      } else {
+        sfx.playDislike();
+        dislikedItems.push(item);
+        dislikeBtn.classList.add("selected-pop");
+        sentenceBox.className = "sentence-box feedback-dislike";
+        sentenceBox.innerHTML = `<span>${item.stem}<span class="suffix-highlight">${item.suffix}</span> sevmiyorum! ✖️</span>`;
+      }
+
+      // Öğrencinin tahtada cümleyi okuması için kısa süre bekle ve sonraki soruya geç
+      nextTimer = setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < TOTAL_QUESTIONS) {
+          renderQuestion();
+        } else {
+          finishRound();
+        }
+      }, 1550);
+    }
+
+    function finishRound() {
+      sfx.playFinish();
+      showScreen(endScreen);
+      launchConfetti();
+
+      likedCountEl.textContent = likedItems.length;
+      dislikedCountEl.textContent = dislikedItems.length;
+
+      // Öğrencinin sevdiği yiyeceklerden mini özet etiketleri
+      likedPreviewEl.innerHTML = "";
+      if (likedItems.length > 0) {
+        likedItems.slice(0, 10).forEach(item => {
+          const chip = document.createElement("span");
+          chip.className = "mini-chip";
+          chip.textContent = `${item.emoji} ${item.stem}${item.suffix} seviyorum`;
+          likedPreviewEl.appendChild(chip);
+        });
+      } else {
+        const chip = document.createElement("span");
+        chip.className = "mini-chip";
+        chip.textContent = "Harika bir pratik yaptın! 👏";
+        likedPreviewEl.appendChild(chip);
+      }
+    }
+
+    /* ==========================================================================
+       6. OLAY DİNLEYİCİLERİ (EVENT LISTENERS)
+       ========================================================================== */
+    startBtn.addEventListener("click", () => {
+      sfx.playStart();
+      startNewRound();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      sfx.playStart();
+      startNewRound();
+    });
+
+    likeBtn.addEventListener("click", () => handleAnswer(true));
+    dislikeBtn.addEventListener("click", () => handleAnswer(false));
+
+    soundToggleBtn.addEventListener("click", () => {
+      sfx.init();
+      const isMuted = sfx.toggleMute();
+      soundToggleBtn.textContent = isMuted ? "🔇" : "🔊";
+    });
+  </script>
+</body>
+</html>
