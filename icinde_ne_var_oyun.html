@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>İçinde Ne Var? - Kısa Yol Oyunu</title>
+  <style>
+    /* Reset ve Temel Ayarlar - Kaydırma (scroll) kesinlikle yok */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-color: #ffffff;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --var-green: #16a34a;
+      --var-green-bg: #dcfce7;
+      --var-green-border: #86efac;
+      --yok-red: #dc2626;
+      --yok-red-bg: #fee2e2;
+      --yok-red-border: #fca5a5;
+      --success-green: #22c55e;
+      --success-bg: #dcfce7;
+      --error-red: #ef4444;
+      --error-bg: #fee2e2;
+      --btn-border: #cbd5e1;
+      --primary-accent: #f59e0b;
+      --primary-accent-hover: #d97706;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-dark);
+    }
+
+    /* Ana Uygulama Taşıyıcısı */
+    .app-container {
+      width: 100%;
+      height: 100dvh;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: clamp(10px, 2.5vh, 24px) clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Ses Açma/Kapatma Düğmesi */
+    .sound-btn {
+      position: absolute;
+      top: clamp(10px, 2vh, 20px);
+      right: clamp(12px, 3vw, 24px);
+      width: clamp(40px, 6vh, 48px);
+      height: clamp(40px, 6vh, 48px);
+      border-radius: 50%;
+      border: 2px solid var(--btn-border);
+      background: #f8fafc;
+      font-size: clamp(18px, 3vh, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.1s ease, background 0.2s;
+    }
+
+    .sound-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    /* Ekran Geçişleri */
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= BAŞLANGIÇ EKRANI ================= */
+    .start-emoji {
+      font-size: clamp(48px, 10vh, 84px);
+      margin-bottom: clamp(6px, 1.5vh, 14px);
+      animation: bounce 2s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .game-title {
+      font-size: clamp(26px, 5.2vh, 44px);
+      font-weight: 900;
+      color: var(--text-dark);
+      line-height: 1.15;
+      margin-bottom: clamp(8px, 1.5vh, 14px);
+    }
+
+    .game-subtitle {
+      font-size: clamp(15px, 2.6vh, 22px);
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: clamp(16px, 3vh, 28px);
+    }
+
+    .rules-card {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 2vh, 16px);
+      margin-bottom: clamp(20px, 4vh, 36px);
+    }
+
+    .rule-pill {
+      padding: clamp(10px, 2vh, 16px) clamp(14px, 3vw, 22px);
+      border-radius: 18px;
+      font-size: clamp(16px, 2.8vh, 22px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .rule-pill.var-rule {
+      background: var(--var-green-bg);
+      color: var(--var-green);
+      border: 2px solid var(--var-green-border);
+    }
+
+    .rule-pill.yok-rule {
+      background: var(--yok-red-bg);
+      color: var(--yok-red);
+      border: 2px solid var(--yok-red-border);
+    }
+
+    .rule-pill.yok-rule {
+      background: var(--yok-blue-bg);
+      color: var(--yok-blue);
+      border: 2px solid #bbdefb;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: clamp(14px, 2.5vh, 20px) clamp(32px, 8vw, 56px);
+      font-size: clamp(20px, 3.5vh, 28px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(245, 158, 11, 0.3);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    /* ================= OYUN EKRANI ================= */
+    #game-screen {
+      justify-content: space-between;
+      padding-top: 2px;
+      padding-bottom: 4px;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding-right: clamp(50px, 8vh, 64px); /* Ses butonu için boşluk */
+      min-height: clamp(40px, 6vh, 48px);
+    }
+
+    .badge {
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: clamp(6px, 1.2vh, 10px) clamp(12px, 2.5vw, 18px);
+      font-size: clamp(14px, 2.3vh, 19px);
+      font-weight: 800;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    .badge.score-badge {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    /* İlerleme Çubuğu */
+    .progress-track {
+      width: 100%;
+      height: clamp(8px, 1.3vh, 12px);
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: clamp(6px, 1.2vh, 12px) 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Soru Kartı */
+    .question-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2vh, 18px);
+      min-height: 0;
+    }
+
+    .emoji-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2vw, 18px);
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 28px;
+      padding: clamp(12px, 2.5vh, 24px) clamp(24px, 6vw, 48px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .main-emoji {
+      font-size: clamp(46px, 11vh, 88px);
+      line-height: 1;
+    }
+
+    .status-symbol {
+      font-size: clamp(32px, 7.5vh, 56px);
+      line-height: 1;
+    }
+
+    .question-text {
+      font-size: clamp(22px, 4.4vh, 38px);
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.3;
+      padding: 0 8px;
+    }
+
+    .highlight-word {
+      display: inline-block;
+      padding: 2px 14px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .highlight-var {
+      background: var(--var-green-bg);
+      color: var(--var-green);
+      border: 2px solid var(--var-green-border);
+    }
+
+    .highlight-yok {
+      background: var(--yok-red-bg);
+      color: var(--yok-red);
+      border: 2px solid var(--yok-red-border);
+    }
+
+    .highlight-yok {
+      background: var(--yok-blue-bg);
+      color: var(--yok-blue);
+      border: 2px solid #90caf9;
+    }
+
+    .prompt-hint {
+      font-size: clamp(14px, 2.3vh, 19px);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Seçenek Butonları */
+    .options-grid {
+      width: 100%;
+      max-width: 620px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(10px, 1.8vh, 16px);
+      margin-top: clamp(4px, 1vh, 10px);
+    }
+
+    .option-btn {
+      width: 100%;
+      background: #ffffff;
+      border: 3px solid var(--btn-border);
+      border-radius: 18px;
+      padding: clamp(12px, 2.2vh, 18px) clamp(16px, 4vw, 24px);
+      font-size: clamp(18px, 3.2vh, 26px);
+      font-weight: 800;
+      color: var(--text-dark);
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--btn-border);
+      transition: transform 0.1s ease, background 0.15s, border-color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      box-shadow: 0 5px 0 #94a3b8;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #94a3b8;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-green);
+      color: #14532d;
+      box-shadow: 0 5px 0 #16a34a;
+      animation: pop 0.3s ease;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-red);
+      color: #7f1d1d;
+      box-shadow: 0 5px 0 #dc2626;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Alt Geri Bildirim ve Sonraki Soru Alanı */
+    .feedback-bar {
+      width: 100%;
+      max-width: 620px;
+      min-height: clamp(54px, 8.5vh, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: clamp(8px, 1.5vh, 14px);
+    }
+
+    .feedback-msg {
+      font-size: clamp(16px, 2.8vh, 23px);
+      font-weight: 900;
+      text-align: left;
+      flex: 1;
+    }
+
+    .feedback-msg.ok {
+      color: #16a34a;
+    }
+
+    .feedback-msg.err {
+      color: #dc2626;
+    }
+
+    .next-btn {
+      display: none;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: clamp(10px, 1.8vh, 15px) clamp(18px, 4vw, 28px);
+      font-size: clamp(16px, 2.6vh, 21px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 0 #1d4ed8;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .next-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1d4ed8;
+    }
+
+    /* ================= BİTİŞ EKRANI ================= */
+    .end-emoji {
+      font-size: clamp(56px, 12vh, 96px);
+      margin-bottom: clamp(8px, 1.5vh, 14px);
+      animation: bounce 1.6s infinite ease-in-out;
+    }
+
+    .end-title {
+      font-size: clamp(28px, 5.5vh, 46px);
+      font-weight: 900;
+      color: var(--text-dark);
+      margin-bottom: clamp(6px, 1.2vh, 10px);
+    }
+
+    .end-score-box {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 24px;
+      padding: clamp(14px, 3vh, 24px) clamp(28px, 8vw, 56px);
+      margin: clamp(12px, 2.5vh, 24px) 0;
+    }
+
+    .end-score-number {
+      font-size: clamp(36px, 7vh, 58px);
+      font-weight: 900;
+      color: #f59e0b;
+    }
+
+    .end-score-label {
+      font-size: clamp(16px, 2.6vh, 21px);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .end-message {
+      font-size: clamp(16px, 2.8vh, 22px);
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: clamp(18px, 3.5vh, 30px);
+      max-width: 500px;
+    }
+
+    /* Geniş ekranlar için ufak iyileştirme */
+    @media (min-width: 640px) {
+      .options-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .option-btn {
+        min-height: clamp(72px, 12vh, 96px);
+        padding: 12px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Ses Aç / Kapat -->
+    <button id="sound-toggle" class="sound-btn" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+
+    <!-- 1. BAŞLANGIÇ EKRANI -->
+    <section id="start-screen" class="screen active">
+      <div class="start-emoji">🍲✨</div>
+      <h1 class="game-title">İçinde Ne Var?<br>Kısa Yol Oyunu</h1>
+      <p class="game-subtitle">Uzun cümleyi oku, doğru kısa yolu seç!</p>
+
+      <div class="rules-card">
+        <div class="rule-pill var-rule">
+          <span>VAR (✓)</span>
+          <span>-lı  -li  -lu  -lü</span>
+        </div>
+        <div class="rule-pill yok-rule">
+          <span>YOK (✗)</span>
+          <span>-sız  -siz  -suz  -süz</span>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary">Oyuna Başla</button>
+    </section>
+
+    <!-- 2. OYUN EKRANI -->
+    <section id="game-screen" class="screen">
+      <div class="top-bar">
+        <div id="question-counter" class="badge">1 / 20</div>
+        <div id="score-counter" class="badge score-badge">Puan: 0</div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-area">
+        <div class="emoji-stage">
+          <span id="q-emoji" class="main-emoji">🍝</span>
+          <span id="q-status" class="status-symbol">✅</span>
+        </div>
+
+        <div id="q-sentence" class="question-text">
+          Makarnada kıyma <span class="highlight-word highlight-var">VAR</span>.
+        </div>
+
+        <div class="prompt-hint">Kısa yolu hangisi?</div>
+
+        <div id="options-grid" class="options-grid">
+          <!-- Seçenekler JS ile buraya eklenecek -->
+        </div>
+      </div>
+
+      <div class="feedback-bar">
+        <div id="feedback-msg" class="feedback-msg"></div>
+        <button id="next-btn" class="next-btn">Sonraki Soru ➔</button>
+      </div>
+    </section>
+
+    <!-- 3. BİTİŞ EKRANI -->
+    <section id="end-screen" class="screen">
+      <div id="end-emoji" class="end-emoji">🎉</div>
+      <h2 class="end-title">Oyun Bitti!</h2>
+
+      <div class="end-score-box">
+        <div id="final-score" class="end-score-number">20 / 20</div>
+        <div class="end-score-label">Doğru Cevap</div>
+      </div>
+
+      <p id="end-message" class="end-message">Aferin! Harika bir iş çıkardın!</p>
+
+      <button id="restart-btn" class="btn-primary">Tekrar Oyna</button>
+    </section>
+  </div>
+
+  <script>
+    // 20 Soruluk Havuz (-lı, -li, -lu, -lü, -sız, -siz, -suz, -süz)
+    const QUESTIONS = [
+      // VAR (-lı / -li / -lu / -lü)
+      {
+        before: "Makarnada kıyma",
+        type: "VAR",
+        emoji: "🍝",
+        answer: "Kıymalı makarna",
+        options: ["Kıymalı makarna", "Kıymasız makarna", "Kıymalu makarna"]
+      },
+      {
+        before: "Baklavada fıstık",
+        type: "VAR",
+        emoji: "🍯",
+        answer: "Fıstıklı baklava",
+        options: ["Fıstıklı baklava", "Fıstıksız baklava", "Fıstıklu baklava"]
+      },
+      {
+        before: "Pilavda et",
+        type: "VAR",
+        emoji: "🍚",
+        answer: "Etli pilav",
+        options: ["Etli pilav", "Etsiz pilav", "Etlü pilav"]
+      },
+      {
+        before: "Börekte peynir",
+        type: "VAR",
+        emoji: "🥐",
+        answer: "Peynirli börek",
+        options: ["Peynirli börek", "Peynirsiz börek", "Peynirlı börek"]
+      },
+      {
+        before: "Yumurtada sucuk",
+        type: "VAR",
+        emoji: "🍳",
+        answer: "Sucuklu yumurta",
+        options: ["Sucuklu yumurta", "Sucuksuz yumurta", "Sucuklı yumurta"]
+      },
+      {
+        before: "Suda limon",
+        type: "VAR",
+        emoji: "🍋",
+        answer: "Limonlu su",
+        options: ["Limonlu su", "Limonsuz su", "Limonli su"]
+      },
+      {
+        before: "Çikolatada süt",
+        type: "VAR",
+        emoji: "🍫",
+        answer: "Sütlü çikolata",
+        options: ["Sütlü çikolata", "Sütsüz çikolata", "Sütlu çikolata"]
+      },
+      {
+        before: "Kekte üzüm",
+        type: "VAR",
+        emoji: "🧁",
+        answer: "Üzümlü kek",
+        options: ["Üzümlü kek", "Üzümsüz kek", "Üzümli kek"]
+      },
+      {
+        before: "Çayda şeker",
+        type: "VAR",
+        emoji: "☕",
+        answer: "Şekerli çay",
+        options: ["Şekerli çay", "Şekersiz çay", "Şekerlu çay"]
+      },
+      {
+        before: "Zeytinde tuz",
+        type: "VAR",
+        emoji: "🫒",
+        answer: "Tuzlu zeytin",
+        options: ["Tuzlu zeytin", "Tuzsuz zeytin", "Tuzlı zeytin"]
+      },
+
+      // YOK (-sız / -siz / -suz / -süz)
+      {
+        before: "Kebapta acı",
+        type: "YOK",
+        emoji: "🥙",
+        answer: "Acısız kebap",
+        options: ["Acısız kebap", "Acılı kebap", "Acısuz kebap"]
+      },
+      {
+        before: "Salatada yağ",
+        type: "YOK",
+        emoji: "🥗",
+        answer: "Yağsız salata",
+        options: ["Yağsız salata", "Yağlı salata", "Yağsiz salata"]
+      },
+      {
+        before: "Çayda şeker",
+        type: "YOK",
+        emoji: "🍵",
+        answer: "Şekersiz çay",
+        options: ["Şekersiz çay", "Şekerli çay", "Şekersuz çay"]
+      },
+      {
+        before: "Tostta peynir",
+        type: "YOK",
+        emoji: "🥪",
+        answer: "Peynirsiz tost",
+        options: ["Peynirsiz tost", "Peynirli tost", "Peynirsız tost"]
+      },
+      {
+        before: "Zeytinde tuz",
+        type: "YOK",
+        emoji: "🫒",
+        answer: "Tuzsuz zeytin",
+        options: ["Tuzsuz zeytin", "Tuzlu zeytin", "Tuzsız zeytin"]
+      },
+      {
+        before: "Çorbada limon",
+        type: "YOK",
+        emoji: "🥣",
+        answer: "Limonsuz çorba",
+        options: ["Limonsuz çorba", "Limonlu çorba", "Limonsiz çorba"]
+      },
+      {
+        before: "Kekte üzüm",
+        type: "YOK",
+        emoji: "🧁",
+        answer: "Üzümsüz kek",
+        options: ["Üzümsüz kek", "Üzümlü kek", "Üzümsuz kek"]
+      },
+      {
+        before: "Kahvede süt",
+        type: "YOK",
+        emoji: "☕",
+        answer: "Sütsüz kahve",
+        options: ["Sütsüz kahve", "Sütlü kahve", "Sütsiz kahve"]
+      },
+      {
+        before: "Makarnada kıyma",
+        type: "YOK",
+        emoji: "🍝",
+        answer: "Kıymasız makarna",
+        options: ["Kıymasız makarna", "Kıymalı makarna", "Kıymasuz makarna"]
+      },
+      {
+        before: "Pilavda et",
+        type: "YOK",
+        emoji: "🍚",
+        answer: "Etsiz pilav",
+        options: ["Etsiz pilav", "Etli pilav", "Etsüz pilav"]
+      }
+    ];
+
+    // Oyun Durumu
+    let gameQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isLocked = false;
+    let autoNextTimer = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // DOM Elemanları
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const soundToggle = document.getElementById("sound-toggle");
+
+    const questionCounter = document.getElementById("question-counter");
+    const scoreCounter = document.getElementById("score-counter");
+    const progressFill = document.getElementById("progress-fill");
+
+    const qEmoji = document.getElementById("q-emoji");
+    const qStatus = document.getElementById("q-status");
+    const qSentence = document.getElementById("q-sentence");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackMsg = document.getElementById("feedback-msg");
+
+    const endEmoji = document.getElementById("end-emoji");
+    const finalScore = document.getElementById("final-score");
+    const endMessage = document.getElementById("end-message");
+
+    // Web Audio API Ses Sentezleyici (Harici dosya yok)
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, volume = 0.14) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+      } catch (e) {
+        // Ses çalma hatasını sessizce yoksay
+      }
+    }
+
+    function playClickSound() {
+      initAudio();
+      playTone(520, "sine", 0.08, 0, 0.1);
+    }
+
+    function playCorrectSound() {
+      initAudio();
+      playTone(523.25, "triangle", 0.14, 0, 0.15);   // C5
+      playTone(659.25, "triangle", 0.14, 0.1, 0.15); // E5
+      playTone(783.99, "triangle", 0.28, 0.2, 0.16); // G5
+    }
+
+    function playWrongSound() {
+      initAudio();
+      playTone(240, "sawtooth", 0.16, 0, 0.11);
+      playTone(185, "sawtooth", 0.26, 0.14, 0.11);
+    }
+
+    function playFanfareSound() {
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        playTone(n, "triangle", i === 3 ? 0.45 : 0.16, i * 0.12, 0.15);
+      });
+    }
+
+    // Dizi Karıştırma (Fisher-Yates)
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Ekran Değiştirme
+    function showScreen(screenEl) {
+      [startScreen, gameScreen, endScreen].forEach(s => s.classList.remove("active"));
+      screenEl.classList.add("active");
+    }
+
+    // Oyunu Başlat
+    function startGame() {
+      playClickSound();
+      if (autoNextTimer) {
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+      }
+      gameQuestions = shuffleArray(QUESTIONS);
+      currentIndex = 0;
+      score = 0;
+      isLocked = false;
+      scoreCounter.textContent = "Puan: 0";
+      showScreen(gameScreen);
+      renderQuestion();
+    }
+
+    // Soruyu Ekrana Yazdır
+    function renderQuestion() {
+      isLocked = false;
+      feedbackMsg.textContent = "";
+      feedbackMsg.className = "feedback-msg";
+      nextBtn.classList.remove("show");
+
+      const q = gameQuestions[currentIndex];
+      const total = gameQuestions.length;
+
+      questionCounter.textContent = `${currentIndex + 1} / ${total}`;
+      progressFill.style.width = `${(currentIndex / total) * 100}%`;
+
+      qEmoji.textContent = q.emoji;
+      if (q.type === "VAR") {
+        qStatus.textContent = "✓";
+        qStatus.style.color = "#16a34a";
+        qSentence.innerHTML = `${q.before} <span class="highlight-word highlight-var">VAR</span>.`;
+      } else {
+        qStatus.textContent = "✗";
+        qStatus.style.color = "#dc2626";
+        qSentence.innerHTML = `${q.before} <span class="highlight-word highlight-yok">YOK</span>.`;
+      }
+
+      // Seçenekleri karıştır
+      const shuffledOptions = shuffleArray(q.options);
+      optionsGrid.innerHTML = "";
+
+      shuffledOptions.forEach(optionText => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optionText;
+        btn.addEventListener("click", () => handleAnswer(btn, optionText, q.answer));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    // Cevap Kontrolü
+    function handleAnswer(clickedBtn, selectedText, correctText) {
+      if (isLocked) return;
+      isLocked = true;
+
+      const allButtons = optionsGrid.querySelectorAll(".option-btn");
+      allButtons.forEach(b => (b.disabled = true));
+
+      if (selectedText === correctText) {
+        // DOĞRU CEVAP -> Otomatik ilerle
+        score++;
+        scoreCounter.textContent = `Puan: ${score}`;
+        clickedBtn.classList.add("correct");
+        feedbackMsg.textContent = "Harika! Doğru! 🎉";
+        feedbackMsg.className = "feedback-msg ok";
+        playCorrectSound();
+
+        autoNextTimer = setTimeout(() => {
+          goToNextQuestion();
+        }, 1200);
+      } else {
+        // YANLIŞ CEVAP -> Oyunu durdur, Sonraki Soru butonunu göster
+        clickedBtn.classList.add("wrong");
+        allButtons.forEach(b => {
+          if (b.textContent === correctText) {
+            b.classList.add("correct");
+          }
+        });
+        feedbackMsg.textContent = `Olmadı! Doğrusu: ${correctText}`;
+        feedbackMsg.className = "feedback-msg err";
+        playWrongSound();
+        nextBtn.classList.add("show");
+      }
+    }
+
+    // Sonraki Soruya Geç
+    function goToNextQuestion() {
+      currentIndex++;
+      if (currentIndex >= gameQuestions.length) {
+        progressFill.style.width = "100%";
+        showEndScreen();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    // Bitiş Ekranı
+    function showEndScreen() {
+      playFanfareSound();
+      finalScore.textContent = `${score} / ${gameQuestions.length}`;
+
+      if (score >= 18) {
+        endEmoji.textContent = "🏆";
+        endMessage.textContent = "Aferin! Sen bir Türkçe şampiyonusun!";
+      } else if (score >= 12) {
+        endEmoji.textContent = "🌟";
+        endMessage.textContent = "Çok güzel! Biraz daha pratikle mükemmel olacak!";
+      } else {
+        endEmoji.textContent = "💪";
+        endMessage.textContent = "Güzel deneme! Tekrar oynayıp daha iyi yapabilirsin!";
+      }
+
+      showScreen(endScreen);
+    }
+
+    // Olay Dinleyicileri
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", () => {
+      playClickSound();
+      goToNextQuestion();
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playClickSound();
+    });
+  </script>
+</body>
+</html>
