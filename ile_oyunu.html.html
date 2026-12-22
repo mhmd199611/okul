@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ile Oyunu – Birleştir ve Öğren!</title>
+  <style>
+    :root {
+      --bg-1: #fff6e5;
+      --bg-2: #e3f5ff;
+      --ink: #2b2d42;
+      --muted: #5c6378;
+      --card: #ffffff;
+      --primary: #ff595e;
+      --primary-dark: #d93f44;
+      --accent: #1982c4;
+      --accent-dark: #126193;
+      --success: #2ec4b6;
+      --success-dark: #1f9a8f;
+      --gold: #ffca3a;
+      --gold-dark: #d9a416;
+      --shadow: 0 10px 28px rgba(43, 45, 66, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 202, 58, 0.35), transparent 34%),
+        radial-gradient(circle at 88% 82%, rgba(46, 196, 182, 0.28), transparent 36%),
+        radial-gradient(circle at 82% 14%, rgba(255, 89, 94, 0.2), transparent 30%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(10px, 2.2vh, 20px) clamp(12px, 3vw, 28px);
+      overflow: hidden;
+    }
+
+    /* Decorative confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Top bar */
+    .topbar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid rgba(43, 45, 66, 0.08);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      box-shadow: 0 4px 12px rgba(43, 45, 66, 0.08);
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      max-width: 260px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      border: 2px solid rgba(43, 45, 66, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--primary));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sound-btn {
+      cursor: pointer;
+      background: #fff;
+      border: 3px solid rgba(43, 45, 66, 0.1);
+      border-radius: 50%;
+      width: clamp(38px, 6vh, 46px);
+      height: clamp(38px, 6vh, 46px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+      box-shadow: 0 4px 10px rgba(43, 45, 66, 0.08);
+      transition: transform 0.15s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Screens */
+    .screen {
+      width: 100%;
+      max-width: 920px;
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Start Screen */
+    .start-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #fff;
+      border-radius: clamp(24px, 4vw, 36px);
+      padding: clamp(20px, 4vh, 40px) clamp(20px, 5vw, 48px);
+      box-shadow: var(--shadow);
+      max-width: 560px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2.5vh, 22px);
+    }
+
+    .start-emojis {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 22px);
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      line-height: 1;
+    }
+
+    .start-emojis .float {
+      display: inline-block;
+      animation: floatY 2.4s ease-in-out infinite;
+    }
+
+    .start-emojis .float:nth-child(2) {
+      animation-delay: 0.4s;
+      font-size: clamp(1.3rem, 3.2vw, 1.9rem);
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--primary-dark);
+    }
+
+    .start-emojis .float:nth-child(3) {
+      animation-delay: 0.8s;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .start-title {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .start-title .ile-highlight {
+      color: var(--primary);
+    }
+
+    .start-sub {
+      margin: 0;
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .big-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(12px, 2vh, 18px) clamp(32px, 7vw, 52px);
+      font-size: clamp(1.15rem, 3.4vw, 1.5rem);
+      font-weight: 900;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 7px 0 var(--primary-dark), 0 12px 24px rgba(255, 89, 94, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .big-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .big-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 var(--primary-dark), 0 6px 12px rgba(255, 89, 94, 0.25);
+    }
+
+    .pulse {
+      animation: pulseBtn 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    /* Game Screen */
+    .game-layout {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: clamp(8px, 1.8vh, 16px);
+    }
+
+    .instruction-chip {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+      font-weight: 800;
+      color: var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(43, 45, 66, 0.08);
+    }
+
+    /* Stage where the two cards start far apart and slide together */
+    .stage-wrap {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 3px dashed rgba(25, 130, 196, 0.22);
+      border-radius: clamp(22px, 4vw, 34px);
+      padding: clamp(14px, 3vh, 28px) clamp(10px, 2.5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2vh, 18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 6vw, 80px);
+      transition: gap 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .stage.joined {
+      gap: clamp(6px, 1.4vw, 14px);
+    }
+
+    .food-card {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: clamp(18px, 3.2vw, 26px);
+      padding: clamp(10px, 2.2vh, 18px) clamp(10px, 2.4vw, 22px);
+      width: clamp(98px, 26vw, 185px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(43, 45, 66, 0.12);
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stage:not(.joined) .food-card.left {
+      transform: translateX(clamp(-18px, -2.5vw, -6px)) rotate(-3deg);
+    }
+
+    .stage:not(.joined) .food-card.right {
+      transform: translateX(clamp(6px, 2.5vw, 18px)) rotate(3deg);
+    }
+
+    .stage.joined .food-card.left {
+      transform: translateX(0) rotate(-1deg) scale(1.04);
+      border-color: var(--success);
+    }
+
+    .stage.joined .food-card.right {
+      transform: translateX(0) rotate(1deg) scale(1.04);
+      border-color: var(--success);
+    }
+
+    .food-emoji {
+      font-size: clamp(2.3rem, 7vw, 4.2rem);
+      line-height: 1.05;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.08));
+    }
+
+    .food-word {
+      font-size: clamp(0.95rem, 2.6vw, 1.35rem);
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* Middle Drop/Tap Slot */
+    .connector-slot {
+      width: clamp(66px, 15vw, 108px);
+      height: clamp(50px, 8.5vh, 68px);
+      border-radius: 999px;
+      border: 4px dashed var(--accent);
+      background: rgba(25, 130, 196, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 3.6vw, 2rem);
+      font-weight: 900;
+      color: var(--accent);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .connector-slot.drag-over {
+      transform: scale(1.14);
+      background: rgba(25, 130, 196, 0.22);
+      border-style: solid;
+    }
+
+    .connector-slot.filled {
+      border-style: solid;
+      border-color: var(--primary-dark);
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 0 var(--primary-dark), 0 10px 22px rgba(255, 89, 94, 0.38);
+      transform: scale(1.1);
+    }
+
+    .connector-slot.shake {
+      animation: shakeX 0.42s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* Sentence preview */
+    .sentence-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: clamp(8px, 1.6vh, 14px) clamp(14px, 3vw, 26px);
+      font-size: clamp(1.05rem, 3vw, 1.55rem);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(43, 45, 66, 0.08);
+      max-width: 100%;
+      line-height: 1.3;
+    }
+
+    .sentence-box .blank {
+      display: inline-block;
+      min-width: 52px;
+      border-bottom: 4px dashed var(--accent);
+      color: var(--accent);
+      padding: 0 6px;
+      margin: 0 4px;
+    }
+
+    .sentence-box .filled-word {
+      color: #fff;
+      background: var(--primary);
+      padding: 1px 12px;
+      border-radius: 999px;
+      margin: 0 4px;
+      display: inline-block;
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Choices tray */
+    .choices {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: clamp(10px, 3vw, 20px);
+    }
+
+    .word-btn {
+      flex: 1;
+      max-width: 180px;
+      cursor: grab;
+      border: none;
+      border-radius: 20px;
+      padding: clamp(12px, 2.2vh, 18px) clamp(10px, 2vw, 20px);
+      font-size: clamp(1.2rem, 3.6vw, 1.65rem);
+      font-weight: 900;
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 6px 0 var(--accent-dark), 0 10px 18px rgba(25, 130, 196, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease, background 0.2s ease;
+      touch-action: none;
+    }
+
+    .word-btn:active {
+      cursor: grabbing;
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .word-btn.wrong {
+      background: #8d99ae;
+      box-shadow: 0 5px 0 #5c677d;
+      animation: shakeX 0.38s ease;
+    }
+
+    .word-btn.correct {
+      background: var(--success);
+      box-shadow: 0 6px 0 var(--success-dark);
+      transform: scale(1.06);
+    }
+
+    .word-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .next-area {
+      min-height: clamp(46px, 7.5vh, 62px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .feedback-text {
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
+      font-weight: 900;
+      color: var(--success-dark);
+    }
+
+    .feedback-text.error {
+      color: var(--primary-dark);
+    }
+
+    .next-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(10px, 1.8vh, 14px) clamp(24px, 5vw, 36px);
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
+      font-weight: 900;
+      color: #fff;
+      background: var(--success);
+      box-shadow: 0 5px 0 var(--success-dark);
+      transition: transform 0.14s ease;
+      animation: popIn 0.3s ease;
+    }
+
+    .next-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--success-dark);
+    }
+
+    /* End Screen */
+    .end-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #fff;
+      border-radius: clamp(24px, 4vw, 36px);
+      padding: clamp(22px, 4vh, 42px) clamp(20px, 5vw, 48px);
+      box-shadow: var(--shadow);
+      max-width: 520px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2.2vh, 20px);
+    }
+
+    .stars-row {
+      font-size: clamp(2.2rem, 6.5vw, 3.4rem);
+      letter-spacing: 6px;
+    }
+
+    .score-big {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 900;
+      color: var(--primary);
+      background: #fff3e6;
+      border-radius: 20px;
+      padding: 8px 24px;
+    }
+
+    @media (max-height: 620px) {
+      .stage-wrap { padding: 10px 12px; gap: 8px; }
+      .food-card { padding: 8px 8px; width: clamp(86px, 24vw, 140px); }
+      .food-emoji { font-size: clamp(1.9rem, 6vh, 3rem); }
+      .sentence-box { padding: 6px 12px; }
+      .word-btn { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app">
+    <!-- Top bar -->
+    <div class="topbar" id="topbar" style="visibility: hidden;">
+      <div class="pill">⭐ <span id="score-val">0</span></div>
+      <div class="progress-wrap" aria-label="İlerleme">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="pill"><span id="round-val">1</span> / <span id="total-val">10</span></div>
+      <button class="sound-btn" id="sound-toggle" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+    </div>
+
+    <!-- Start Screen -->
+    <section class="screen active" id="start-screen">
+      <div class="start-card">
+        <div class="start-emojis">
+          <span class="float">🧀</span>
+          <span class="float">ile</span>
+          <span class="float">🫒</span>
+        </div>
+        <h1 class="start-title"><span class="ile-highlight">"ile"</span> Oyunu</h1>
+        <p class="start-sub">Yiyecekleri ve içecekleri birleştir!</p>
+        <button class="big-btn pulse" id="start-btn">Başla ▶</button>
+      </div>
+    </section>
+
+    <!-- Game Screen -->
+    <section class="screen" id="game-screen">
+      <div class="game-layout">
+        <div class="instruction-chip" id="instruction-chip">
+          Doğru kelimeyi ortaya koy ve birleştir!
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
+            <div class="food-card left" id="left-card">
+              <div class="food-emoji" id="left-emoji">🧀</div>
+              <div class="food-word" id="left-word">peynir</div>
+            </div>
+
+            <div class="connector-slot" id="connector-slot">?</div>
+
+            <div class="food-card right" id="right-card">
+              <div class="food-emoji" id="right-emoji">🫒</div>
+              <div class="food-word" id="right-word">zeytin</div>
+            </div>
+          </div>
+
+          <div class="sentence-box" id="sentence-box">
+            Ben peynir <span class="blank">?</span> zeytin yiyorum.
+          </div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="next-area" id="next-area">
+          <span class="feedback-text" id="feedback-text"></span>
+          <button class="next-btn" id="next-btn" style="display: none;">Sonraki ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- End Screen -->
+    <section class="screen" id="end-screen">
+      <div class="end-card">
+        <div class="stars-row" id="end-stars">⭐⭐⭐</div>
+        <h2 class="start-title" style="font-size: clamp(1.8rem, 5vw, 2.5rem);">Aferin Sana!</h2>
+        <div class="score-big" id="end-score">0 / 10</div>
+        <p class="start-sub" id="end-message">Harika birleştirdin! Tekrar oynayalım mı?</p>
+        <button class="big-btn" id="replay-btn">Tekrar Oyna ↻</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      // Grammatically accurate A1 Turkish food & drink pairs
+      const PAIRS = [
+        { subject: "Ben", a: "peynir", emojiA: "🧀", b: "zeytin", emojiB: "🫒", verb: "yiyorum" },
+        { subject: "Ben", a: "yumurta", emojiA: "🥚", b: "sucuk", emojiB: "🍖", verb: "yiyorum" },
+        { subject: "Biz", a: "köfte", emojiA: "🥩", b: "pilav", emojiB: "🍚", verb: "yiyoruz" },
+        { subject: "Biz", a: "çay", emojiA: "🍵", b: "kahve", emojiB: "☕", verb: "içiyoruz" },
+        { subject: "Ben", a: "elma", emojiA: "🍎", b: "muz", emojiB: "🍌", verb: "yiyorum" },
+        { subject: "Ben", a: "çilek", emojiA: "🍓", b: "muz", emojiB: "🍌", verb: "yiyorum" },
+        { subject: "Ben", a: "ekmek", emojiA: "🍞", b: "bal", emojiB: "🍯", verb: "yiyorum" },
+        { subject: "Ben", a: "ekmek", emojiA: "🍞", b: "reçel", emojiB: "🫙", verb: "yiyorum" },
+        { subject: "Biz", a: "simit", emojiA: "🥯", b: "peynir", emojiB: "🧀", verb: "yiyoruz" },
+        { subject: "Ben", a: "domates", emojiA: "🍅", b: "salatalık", emojiB: "🥒", verb: "yiyorum" },
+        { subject: "Biz", a: "karpuz", emojiA: "🍉", b: "peynir", emojiB: "🧀", verb: "yiyoruz" },
+        { subject: "Ben", a: "portakal", emojiA: "🍊", b: "armut", emojiB: "🍐", verb: "yiyorum" },
+        { subject: "Ben", a: "süt", emojiA: "🥛", b: "bal", emojiB: "🍯", verb: "içiyorum" },
+        { subject: "Ben", a: "su", emojiA: "💧", b: "limonata", emojiB: "🍋", verb: "içiyorum" },
+        { subject: "Biz", a: "ayran", emojiA: "🥛", b: "su", emojiB: "💧", verb: "içiyoruz" },
+        { subject: "Ben", a: "makarna", emojiA: "🍝", b: "yoğurt", emojiB: "🥣", verb: "yiyorum" },
+        { subject: "Ben", a: "çorba", emojiA: "🥣", b: "ekmek", emojiB: "🍞", verb: "yiyorum" },
+        { subject: "Biz", a: "tavuk", emojiA: "🍗", b: "pilav", emojiB: "🍚", verb: "yiyoruz" },
+        { subject: "Biz", a: "balık", emojiA: "🐟", b: "salata", emojiB: "🥗", verb: "yiyoruz" },
+        { subject: "Biz", a: "kiraz", emojiA: "🍒", b: "üzüm", emojiB: "🍇", verb: "yiyoruz" }
+      ];
+
+      // Clearly wrong connectors (never include "ve" so A1 kids aren't confused)
+      const DISTRACTORS = ["ben", "biz", "yok", "var", "ama", "su", "süt", "ne", "bu", "mi"];
+
+      const ROUNDS_PER_GAME = 10;
+
+      // State
+      let soundOn = true;
+      let audioCtx = null;
+      let deck = [];
+      let currentIndex = 0;
+      let score = 0;
+      let roundSolved = false;
+      let firstTry = true;
+      let autoNextTimer = null;
+
+      function clearAutoNext() {
+        if (autoNextTimer) {
+          clearTimeout(autoNextTimer);
+          autoNextTimer = null;
+        }
+      }
+
+      // Elements
+      const topbar = document.getElementById("topbar");
+      const startScreen = document.getElementById("start-screen");
+      const gameScreen = document.getElementById("game-screen");
+      const endScreen = document.getElementById("end-screen");
+
+      const startBtn = document.getElementById("start-btn");
+      const replayBtn = document.getElementById("replay-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const soundToggle = document.getElementById("sound-toggle");
+
+      const scoreVal = document.getElementById("score-val");
+      const roundVal = document.getElementById("round-val");
+      const totalVal = document.getElementById("total-val");
+      const progressBar = document.getElementById("progress-bar");
+
+      const stage = document.getElementById("stage");
+      const leftEmoji = document.getElementById("left-emoji");
+      const leftWord = document.getElementById("left-word");
+      const rightEmoji = document.getElementById("right-emoji");
+      const rightWord = document.getElementById("right-word");
+      const connectorSlot = document.getElementById("connector-slot");
+      const sentenceBox = document.getElementById("sentence-box");
+      const choicesEl = document.getElementById("choices");
+      const feedbackText = document.getElementById("feedback-text");
+      const instructionChip = document.getElementById("instruction-chip");
+
+      const endStars = document.getElementById("end-stars");
+      const endScore = document.getElementById("end-score");
+      const endMessage = document.getElementById("end-message");
+
+      // Web Audio API Sound Effects
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = "sine", startOffset = 0, vol = 0.16) {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      function sfxClick() {
+        playTone(520, 0.09, "triangle", 0, 0.14);
+        playTone(680, 0.07, "sine", 0.03, 0.08);
+      }
+
+      function sfxCorrect() {
+        // Happy rising chime + sparkle
+        playTone(523.25, 0.18, "triangle", 0, 0.18);     // C5
+        playTone(659.25, 0.18, "triangle", 0.09, 0.18);  // E5
+        playTone(783.99, 0.24, "triangle", 0.18, 0.2);   // G5
+        playTone(1046.5, 0.34, "sine", 0.27, 0.18);      // C6
+      }
+
+      function sfxWrong() {
+        playTone(260, 0.16, "sawtooth", 0, 0.08);
+        playTone(195, 0.22, "sawtooth", 0.1, 0.07);
+      }
+
+      function sfxWin() {
+        const notes = [523.25, 659.25, 783.99, 659.25, 1046.5];
+        notes.forEach((n, i) => {
+          playTone(n, 0.24, "triangle", i * 0.11, 0.18);
+        });
+      }
+
+      // Confetti
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let confettiPieces = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function launchConfetti(count = 45) {
+        const colors = ["#ff595e", "#ffca3a", "#2ec4b6", "#1982c4", "#8ac926", "#ff924c"];
+        const originX = canvas.width / 2;
+        const originY = canvas.height * 0.42;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 7;
+          confettiPieces.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: 6 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!animId) tickConfetti();
+      }
+
+      function tickConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces = confettiPieces.filter((p) => p.life > 0.02);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          p.life -= 0.018;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (confettiPieces.length > 0) {
+          animId = requestAnimationFrame(tickConfetti);
+        } else {
+          animId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      // Utility: Fisher-Yates shuffle
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function showScreen(screenEl) {
+        [startScreen, gameScreen, endScreen].forEach((s) => s.classList.remove("active"));
+        screenEl.classList.add("active");
+      }
+
+      function startGame() {
+        clearAutoNext();
+        ensureAudio();
+        sfxClick();
+        deck = shuffle(PAIRS).slice(0, ROUNDS_PER_GAME);
+        currentIndex = 0;
+        score = 0;
+        scoreVal.textContent = "0";
+        totalVal.textContent = String(ROUNDS_PER_GAME);
+        topbar.style.visibility = "visible";
+        showScreen(gameScreen);
+        loadRound();
+      }
+
+      function loadRound() {
+        clearAutoNext();
+        roundSolved = false;
+        firstTry = true;
+        const item = deck[currentIndex];
+
+        roundVal.textContent = String(currentIndex + 1);
+        progressBar.style.width = `${(currentIndex / ROUNDS_PER_GAME) * 100}%`;
+
+        // Reset stage to FAR APART state
+        stage.classList.remove("joined");
+        connectorSlot.className = "connector-slot";
+        connectorSlot.textContent = "?";
+
+        leftEmoji.textContent = item.emojiA;
+        leftWord.textContent = item.a;
+        rightEmoji.textContent = item.emojiB;
+        rightWord.textContent = item.b;
+
+        sentenceBox.innerHTML = `${item.subject} ${item.a} <span class="blank">?</span> ${item.b} ${item.verb}.`;
+        instructionChip.textContent = "Doğru kelimeyi ortaya koy ve birleştir!";
+        feedbackText.textContent = "";
+        feedbackText.className = "feedback-text";
+        nextBtn.style.display = "none";
+
+        // Pick 2 random distractors + "ile" and shuffle order
+        const wrongChoices = shuffle(DISTRACTORS).slice(0, 2);
+        const options = shuffle(["ile", ...wrongChoices]);
+
+        choicesEl.innerHTML = "";
+        options.forEach((word) => {
+          const btn = document.createElement("button");
+          btn.className = "word-btn";
+          btn.textContent = word;
+          btn.type = "button";
+          btn.setAttribute("draggable", "true");
+
+          btn.addEventListener("click", () => handleChoice(word, btn));
+
+          // Drag support for desktop/mouse
+          btn.addEventListener("dragstart", (e) => {
+            if (roundSolved) { e.preventDefault(); return; }
+            sfxClick();
+            e.dataTransfer.setData("text/plain", word);
+          });
+
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      function handleChoice(word, btnEl) {
+        if (roundSolved) return;
+        const item = deck[currentIndex];
+
+        if (word === "ile") {
+          roundSolved = true;
+          if (firstTry) {
+            score += 1;
+            scoreVal.textContent = String(score);
+          }
+
+          sfxCorrect();
+          launchConfetti(42);
+
+          // Snap "ile" into the middle & slide food cards close together!
+          connectorSlot.textContent = "ile";
+          connectorSlot.classList.add("filled");
+          stage.classList.add("joined");
+
+          sentenceBox.innerHTML = `${item.subject} ${item.a} <span class="filled-word">ile</span> ${item.b} ${item.verb}.`;
+          instructionChip.textContent = "Harika! Birleştiler!";
+          feedbackText.textContent = "Aferin!";
+          feedbackText.className = "feedback-text";
+
+          // Mark buttons
+          choicesEl.querySelectorAll(".word-btn").forEach((b) => {
+            b.disabled = true;
+            if (b.textContent === "ile") b.classList.add("correct");
+          });
+
+          progressBar.style.width = `${((currentIndex + 1) / ROUNDS_PER_GAME) * 100}%`;
+          nextBtn.style.display = "none";
+          clearAutoNext();
+          autoNextTimer = setTimeout(() => {
+            goNext(true);
+          }, 1500);
+        } else {
+          firstTry = false;
+          sfxWrong();
+          btnEl.classList.add("wrong");
+          btnEl.disabled = true;
+          connectorSlot.classList.remove("shake");
+          void connectorSlot.offsetWidth;
+          connectorSlot.classList.add("shake");
+          feedbackText.textContent = "Yanlış!";
+          feedbackText.className = "feedback-text error";
+          nextBtn.textContent = currentIndex + 1 < ROUNDS_PER_GAME ? "Sonraki Soru ➜" : "Bitir ★";
+          nextBtn.style.display = "inline-flex";
+        }
+      }
+
+      // Drop zone handlers on the center slot
+      connectorSlot.addEventListener("dragover", (e) => {
+        if (roundSolved) return;
+        e.preventDefault();
+        connectorSlot.classList.add("drag-over");
+      });
+
+      connectorSlot.addEventListener("dragleave", () => {
+        connectorSlot.classList.remove("drag-over");
+      });
+
+      connectorSlot.addEventListener("drop", (e) => {
+        e.preventDefault();
+        connectorSlot.classList.remove("drag-over");
+        if (roundSolved) return;
+        const word = e.dataTransfer.getData("text/plain");
+        const btn = Array.from(choicesEl.querySelectorAll(".word-btn")).find((b) => b.textContent === word);
+        if (btn && !btn.disabled) {
+          handleChoice(word, btn);
+        }
+      });
+
+      function goNext(silent = false) {
+        clearAutoNext();
+        if (!silent) sfxClick();
+        currentIndex += 1;
+        if (currentIndex < ROUNDS_PER_GAME) {
+          loadRound();
+        } else {
+          finishGame();
+        }
+      }
+
+      function finishGame() {
+        sfxWin();
+        launchConfetti(85);
+        showScreen(endScreen);
+        endScore.textContent = `${score} / ${ROUNDS_PER_GAME}`;
+
+        if (score >= 9) {
+          endStars.textContent = "⭐⭐⭐";
+          endMessage.textContent = "Muhteşemsin! \"ile\" kelimesini çok iyi öğrendin!";
+        } else if (score >= 6) {
+          endStars.textContent = "⭐⭐";
+          endMessage.textContent = "Çok güzel! Biraz daha oynayıp rekor kıralım!";
+        } else {
+          endStars.textContent = "⭐";
+          endMessage.textContent = "Güzel deneme! Tekrar oynayalım!";
+        }
+      }
+
+      // Listeners
+      startBtn.addEventListener("click", startGame);
+      replayBtn.addEventListener("click", startGame);
+      nextBtn.addEventListener("click", () => goNext(false));
+
+      soundToggle.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundToggle.textContent = soundOn ? "🔊" : "🔇";
+        if (soundOn) sfxClick();
+      });
+    })();
+  </script>
+</body>
+</html>
