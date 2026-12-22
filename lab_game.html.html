@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>مختبر العجائب — تجارب علمية للأطفال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Noto+Sans+Arabic:wght@400..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts (Arabic first per RTL guidelines) */
+      --font-headline: 'Noto Sans Arabic', 'DM Sans', sans-serif;
+      --font-body: 'Noto Sans Arabic', 'DM Sans', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 1.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.04);
+      --lift: translateY(-3px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Shared semantic & focus tokens */
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --focus: #c2207f;
+
+      /* Lab chemical & color mixing tokens */
+      --glass-stroke: #7c52aa;
+      --glass-fill: rgb(255 255 255 / 0.65);
+      --glass-shine: rgb(255 255 255 / 0.85);
+      --chem-water: #38bdf8;
+      --chem-vinegar: #bae6fd;
+      --chem-lemon: #fde047;
+      --chem-oil: #f59e0b;
+      --chem-soap: #ec4899;
+      --chem-soda: #e2e8f0;
+      --chem-soda-ink: #475569;
+      --chem-foam: #fdf2f8;
+      --chem-foam-dot: #f472b6;
+      --chem-volcano: #fb7185;
+      --chem-burst: #f97316;
+      --chem-star: #eab308;
+
+      /* Paint / Color Mixing tokens */
+      --paint-red: #ef4444;
+      --paint-yellow: #facc15;
+      --paint-blue: #2563eb;
+      --paint-white: #f8fafc;
+      --paint-orange: #f97316;
+      --paint-green: #22c55e;
+      --paint-purple: #9333ea;
+      --paint-pink: #f472b6;
+      --paint-sky: #7dd3fc;
+      --paint-light-yellow: #fef08a;
+      --paint-brown: #854d0e;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.25rem, 1.05rem + 1vw, 1.65rem);
+      --headline-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+      --body-size: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.85rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.85rem;
+      --space-lg: 1.25rem;
+      --space-xl: 2rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow: hidden;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.4;
+      letter-spacing: 0;
+      text-transform: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* App Shell: Zero Vertical Scroll Layout */
+    .lab-shell {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-md);
+      gap: var(--space-sm);
+      overflow: hidden;
+    }
+    .lab-shell * { min-width: 0; }
+
+    /* Row 1: Compact Header */
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+    }
+    .lab-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .lab-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      box-shadow: var(--shadow-sky);
+      font-weight: 800;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      min-height: 44px;
+    }
+    .progress-track {
+      width: 44px;
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+    .progress-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border: none;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .icon-btn:hover { transform: var(--pop-scale); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.muted {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      box-shadow: none;
+    }
+
+    /* Row 2: Mode Segmented Control */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      border: none;
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .mode-btn:hover { transform: var(--pop-scale); }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .mode-btn.active.mode-colors {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    /* Row 3: Central Lab Bench */
+    .lab-bench {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-sm) var(--space-md);
+      gap: var(--space-xs);
+      min-height: 0;
+      position: relative;
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-bounce);
+    }
+    .lab-bench.drop-ready {
+      box-shadow: var(--shadow-pink-deep);
+      outline: 3px dashed var(--primary);
+      outline-offset: -6px;
+      transform: scale(1.01);
+    }
+
+    /* Bench Top Row: Selected Ingredients + Clear Button */
+    .bench-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+    }
+    .mix-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      flex: 1;
+    }
+    .mix-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      font-weight: 800;
+      font-size: var(--label-size);
+      animation: popIn var(--dur-short) var(--ease-bounce) forwards;
+    }
+    .mix-chip-empty {
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .mix-plus {
+      color: var(--primary);
+      font-weight: 900;
+      font-size: var(--body-size);
+    }
+
+    .clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .clear-btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      background: var(--surface-container-high);
+    }
+    .clear-btn:active:not(:disabled) { transform: scale(0.96); }
+    .clear-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Liquid smooth fill transition */
+    #liquid-bottom, #liquid-top {
+      transition: height var(--dur-short) var(--ease-bounce), y var(--dur-short) var(--ease-bounce), fill var(--dur-short) var(--ease-out);
+    }
+
+    /* Beaker Stage */
+    .beaker-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      position: relative;
+      padding: var(--space-xs) 0;
+    }
+    .beaker-svg {
+      height: 100%;
+      width: auto;
+      max-height: 220px;
+      max-width: 100%;
+      overflow: visible;
+      transition: transform var(--dur-short) var(--ease-bounce);
+    }
+    .beaker-svg.shake {
+      animation: beakerShake 0.45s var(--ease-bounce);
+    }
+    .beaker-svg.pop {
+      animation: beakerPop 0.4s var(--ease-bounce);
+    }
+
+    /* SVG animated particles */
+    .bubble-anim {
+      animation: riseBubble 1.1s var(--ease-out) infinite;
+      transform-origin: center;
+    }
+    .bubble-anim-2 {
+      animation: riseBubble 0.85s var(--ease-out) infinite 0.25s;
+      transform-origin: center;
+    }
+    .bubble-anim-3 {
+      animation: riseBubble 1.3s var(--ease-out) infinite 0.45s;
+      transform-origin: center;
+    }
+    .foam-pulse {
+      animation: foamBounce 0.7s var(--ease-bounce) infinite alternate;
+      transform-origin: center bottom;
+    }
+    .burst-pop {
+      animation: burstScale 0.55s var(--ease-bounce) forwards;
+      transform-origin: center;
+    }
+
+    /* Result Banner inside Bench */
+    .result-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 58px;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .result-banner.is-reaction {
+      background: var(--surface-container-high);
+    }
+    .result-banner.is-discovery {
+      background: var(--positive-bg);
+    }
+    .result-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1;
+    }
+    .result-title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .result-title {
+      margin: 0;
+      font-weight: 900;
+      font-size: var(--headline-size);
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .new-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 800;
+      animation: popIn var(--dur-short) var(--ease-bounce);
+    }
+    .result-desc {
+      margin: 0;
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+    .result-emoji {
+      font-size: 1.75rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Row 4: Materials / Colors Shelf */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+    }
+    .shelf-grid.colors-mode {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .mat-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 62px;
+      padding: var(--space-xs);
+      border: 2px solid transparent;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sky);
+      cursor: grab;
+      touch-action: none;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .mat-card:nth-child(3n+1) { box-shadow: var(--shadow-pink); }
+    .mat-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .mat-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .mat-card:hover {
+      transform: var(--lift);
+    }
+    .mat-card:active {
+      transform: scale(0.95);
+      cursor: grabbing;
+    }
+    .mat-card.used {
+      background: var(--surface-container);
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .mat-icon {
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+    }
+    .mat-name {
+      font-weight: 800;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      line-height: 1.15;
+      text-align: center;
+      pointer-events: none;
+    }
+    .mat-tool {
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Floating Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-pink-deep);
+      transform: translate(-50%, -50%) scale(1.12);
+      opacity: 0.95;
+    }
+
+    /* Keyframes */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes beakerShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-6px) rotate(-4deg); }
+      40% { transform: translateX(6px) rotate(4deg); }
+      60% { transform: translateX(-5px) rotate(-3deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+    @keyframes beakerPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    @keyframes riseBubble {
+      0% { transform: translateY(8px) scale(0.6); opacity: 0.95; }
+      100% { transform: translateY(-44px) scale(1.2); opacity: 0; }
+    }
+    @keyframes foamBounce {
+      0% { transform: scaleY(0.95) scaleX(1.02); }
+      100% { transform: scaleY(1.06) scaleX(0.98); }
+    }
+    @keyframes burstScale {
+      0% { transform: scale(0.3); opacity: 0; }
+      60% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .lab-shell {
+        padding: var(--space-xs) var(--space-sm);
+        gap: var(--space-xs);
+      }
+      .shelf-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 641px) {
+      .lab-shell {
+        padding: var(--space-md) var(--space-lg);
+        gap: var(--space-md);
+      }
+      .shelf-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .shelf-grid.colors-mode {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .mat-card {
+        min-height: 76px;
+        padding: var(--space-sm);
+      }
+      .mat-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .beaker-svg {
+        max-height: 270px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .lab-shell {
+        padding: var(--space-xs) var(--space-sm);
+        gap: var(--space-xs);
+      }
+      .mat-card {
+        min-height: 52px;
+      }
+      .mat-tool {
+        display: none;
+      }
+      .beaker-svg {
+        max-height: 155px;
+      }
+      .result-banner {
+        min-height: 48px;
+        padding: var(--space-xs) var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="lab-shell">
+    <!-- Row 1: Compact Header -->
+    <header class="lab-header">
+      <h1 class="lab-title">مختبر <em>العجائب</em></h1>
+      <div class="header-controls">
+        <div class="progress-pill" aria-label="عدد التجارب المكتشفة">
+          <span aria-hidden="true">⭐</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-count" id="progress-count">0/15</span>
+        </div>
+        <button type="button" class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="تبديل الصوت">
+          <svg id="sound-icon-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Row 2: Mode Switcher -->
+    <nav class="mode-switch" aria-label="نوع التجارب">
+      <button type="button" class="mode-btn active" id="tab-reactions" onclick="switchMode('reactions')">
+        <span aria-hidden="true">⚗️</span>
+        <span>تجارب الخلط</span>
+      </button>
+      <button type="button" class="mode-btn mode-colors" id="tab-colors" onclick="switchMode('colors')">
+        <span aria-hidden="true">🎨</span>
+        <span>دمج الألوان</span>
+      </button>
+    </nav>
+
+    <!-- Row 3: Interactive Lab Bench & Beaker -->
+    <section class="lab-bench" id="lab-bench" aria-label="منصة المختبر">
+      <div class="bench-top">
+        <div class="mix-chips" id="mix-chips" aria-live="polite">
+          <span class="mix-chip-empty">الكأس فارغ — أضف مواد للخلط!</span>
+        </div>
+        <button type="button" class="clear-btn" id="clear-btn" onclick="clearBeaker()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+          </svg>
+          <span>تفريغ</span>
+        </button>
+      </div>
+
+      <div class="beaker-stage">
+        <svg class="beaker-svg" id="beaker-svg" viewBox="0 0 220 210" aria-label="كأس المختبر التفاعلي">
+          <defs>
+            <clipPath id="beaker-clip">
+              <path d="M58 56 L58 168 Q58 186 76 186 L144 186 Q162 186 162 168 L162 56 Z"></path>
+            </clipPath>
+          </defs>
+
+          <!-- Burst / Volcano Cork / Safe Pop Graphics (behind/top of beaker) -->
+          <g id="fx-burst" style="display:none;" class="burst-pop">
+            <path d="M110 10 L122 32 L146 24 L132 45 L154 58 L126 58 L110 74 L94 58 L66 58 L88 45 L74 24 L98 32 Z" fill="var(--chem-burst)" opacity="0.9"></path>
+            <circle cx="72" cy="18" r="6" fill="var(--chem-star)"></circle>
+            <circle cx="152" cy="20" r="7" fill="var(--primary)"></circle>
+            <circle cx="110" cy="6" r="5" fill="var(--tertiary)"></circle>
+          </g>
+
+          <!-- Glass Beaker Back -->
+          <path d="M54 54 L54 168 Q54 190 76 190 L144 190 Q166 190 166 168 L166 54" fill="var(--glass-fill)" stroke="var(--glass-stroke)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+          <!-- Clipped Liquid Layers inside Beaker -->
+          <g clip-path="url(#beaker-clip)">
+            <!-- Bottom Liquid -->
+            <rect id="liquid-bottom" x="54" y="190" width="112" height="0" fill="var(--chem-water)"></rect>
+            <!-- Top Floating Layer (e.g. Oil) -->
+            <rect id="liquid-top" x="54" y="190" width="112" height="0" fill="var(--chem-oil)"></rect>
+            <!-- Powder / Sediment Dots (Baking Soda) -->
+            <g id="powder-layer" style="display:none;">
+              <circle cx="78" cy="179" r="5" fill="var(--chem-soda)"></circle>
+              <circle cx="92" cy="181" r="6" fill="var(--chem-soda)"></circle>
+              <circle cx="108" cy="178" r="7" fill="var(--chem-soda)"></circle>
+              <circle cx="124" cy="181" r="5" fill="var(--chem-soda)"></circle>
+              <circle cx="140" cy="179" r="6" fill="var(--chem-soda)"></circle>
+            </g>
+            <!-- Rising Bubbles Inside Liquid -->
+            <g id="fx-bubbles" style="display:none;">
+              <circle cx="82" cy="155" r="5" fill="var(--glass-shine)" class="bubble-anim"></circle>
+              <circle cx="105" cy="162" r="7" fill="var(--glass-shine)" class="bubble-anim-2"></circle>
+              <circle cx="132" cy="150" r="4" fill="var(--glass-shine)" class="bubble-anim-3"></circle>
+              <circle cx="118" cy="170" r="6" fill="var(--glass-shine)" class="bubble-anim"></circle>
+              <circle cx="94" cy="145" r="4" fill="var(--glass-shine)" class="bubble-anim-2"></circle>
+            </g>
+          </g>
+
+          <!-- Foam / Overflow Cloud -->
+          <g id="fx-foam" style="display:none;" class="foam-pulse">
+            <circle cx="78" cy="56" r="18" fill="var(--chem-foam)" stroke="var(--chem-foam-dot)" stroke-width="2.5"></circle>
+            <circle cx="110" cy="48" r="24" fill="var(--chem-foam)" stroke="var(--chem-foam-dot)" stroke-width="2.5"></circle>
+            <circle cx="142" cy="56" r="18" fill="var(--chem-foam)" stroke="var(--chem-foam-dot)" stroke-width="2.5"></circle>
+            <circle cx="92" cy="64" r="15" fill="var(--chem-foam)"></circle>
+            <circle cx="128" cy="64" r="15" fill="var(--chem-foam)"></circle>
+            <circle cx="64" cy="72" r="9" fill="var(--chem-foam)" stroke="var(--chem-foam-dot)" stroke-width="2"></circle>
+            <circle cx="156" cy="76" r="8" fill="var(--chem-foam)" stroke="var(--chem-foam-dot)" stroke-width="2"></circle>
+          </g>
+
+          <!-- Floating Soap Bubbles Above Beaker -->
+          <g id="fx-soap-bubbles" style="display:none;">
+            <circle cx="80" cy="44" r="11" fill="var(--glass-shine)" stroke="var(--tertiary)" stroke-width="2.5" class="bubble-anim"></circle>
+            <circle cx="116" cy="36" r="14" fill="var(--glass-shine)" stroke="var(--primary)" stroke-width="2.5" class="bubble-anim-2"></circle>
+            <circle cx="144" cy="48" r="9" fill="var(--glass-shine)" stroke="var(--secondary)" stroke-width="2.5" class="bubble-anim-3"></circle>
+          </g>
+
+          <!-- Beaker Rim & Graduation Marks (Front) -->
+          <path d="M46 54 L174 54" stroke="var(--glass-stroke)" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M68 74 L68 164" stroke="var(--glass-shine)" stroke-width="5" stroke-linecap="round"></path>
+          <line x1="142" y1="90" x2="156" y2="90" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"></line>
+          <line x1="146" y1="115" x2="156" y2="115" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"></line>
+          <line x1="142" y1="140" x2="156" y2="140" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"></line>
+          <line x1="146" y1="165" x2="156" y2="165" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"></line>
+        </svg>
+      </div>
+
+      <div class="result-banner" id="result-banner" aria-live="polite">
+        <div class="result-text-wrap">
+          <div class="result-title-row">
+            <h2 class="result-title" id="result-title">جاهز للتجربة!</h2>
+            <span class="new-badge" id="new-badge" style="display:none;">اكتشاف جديد ⭐</span>
+          </div>
+          <p class="result-desc" id="result-desc">اضغط على مادتين أو اسحبهما إلى الكأس لترى النتيجة!</p>
+        </div>
+        <span class="result-emoji" id="result-emoji" aria-hidden="true">🧪</span>
+      </div>
+    </section>
+
+    <!-- Row 4: Materials / Color Droppers Shelf -->
+    <section class="shelf-grid" id="shelf-grid" aria-label="رف المواد والأدوات">
+      <!-- Populated cleanly by JS -->
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Lab Materials Catalog ---
+      const REACTION_MATERIALS = [
+        {
+          id: 'vinegar',
+          name: `خل`,
+          tool: `قارورة`,
+          color: `var(--chem-vinegar)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M14 4h8v5l5 7v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V16l5-7V4z" fill="var(--chem-vinegar)" stroke="var(--glass-stroke)" stroke-width="2.2" stroke-linejoin="round"/><rect x="13" y="3" width="10" height="3" rx="1.5" fill="var(--secondary)"/></svg>`
+        },
+        {
+          id: 'baking_soda',
+          name: `صودا الخبز`,
+          tool: `ملعقة مختبر`,
+          color: `var(--chem-soda)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 22c0 5 6 8 12 8s12-3 12-8H6z" fill="var(--chem-soda)" stroke="var(--chem-soda-ink)" stroke-width="2.2"/><path d="M18 14c-4 0-7 4-8 8h16c-1-4-4-8-8-8z" fill="var(--surface-container-low)" stroke="var(--chem-soda-ink)" stroke-width="2"/><path d="M24 22l8-11" stroke="var(--secondary)" stroke-width="3.2" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'lemon',
+          name: `عصير ليمون`,
+          tool: `قطّارة`,
+          color: `var(--chem-lemon)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="8" rx="4" fill="var(--primary)"/><path d="M15 12h6v13l-3 6-3-6V12z" fill="var(--chem-lemon)" stroke="var(--glass-stroke)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 'water',
+          name: `ماء`,
+          tool: `دورق`,
+          color: `var(--chem-water)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M14 5h8v6l7 16a3 3 0 0 1-2.7 4H9.7A3 3 0 0 1 7 27l7-16V5z" fill="var(--chem-water)" stroke="var(--glass-stroke)" stroke-width="2.2" stroke-linejoin="round"/><line x1="12" y1="5" x2="24" y2="5" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'soap',
+          name: `صابون`,
+          tool: `أنبوب اختبار`,
+          color: `var(--chem-soap)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M13 6h10v20a5 5 0 0 1-10 0V6z" fill="var(--chem-soap)" stroke="var(--glass-stroke)" stroke-width="2.2"/><line x1="11" y1="6" x2="25" y2="6" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="14" r="2" fill="var(--glass-shine)"/><circle cx="20" cy="20" r="1.5" fill="var(--glass-shine)"/></svg>`
+        },
+        {
+          id: 'oil',
+          name: `زيت`,
+          tool: `كأس مدرّج`,
+          color: `var(--chem-oil)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M9 8h18l-2 21a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2L9 8z" fill="var(--chem-oil)" stroke="var(--glass-stroke)" stroke-width="2.2" stroke-linejoin="round"/><line x1="19" y1="15" x2="24" y2="15" stroke="var(--glass-stroke)" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="21" x2="24" y2="21" stroke="var(--glass-stroke)" stroke-width="2" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      const COLOR_MATERIALS = [
+        {
+          id: 'red',
+          name: `أحمر`,
+          tool: `قطّارة لون`,
+          color: `var(--paint-red)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="8" rx="4" fill="var(--on-surface)"/><path d="M15 12h6v13l-3 6-3-6V12z" fill="var(--paint-red)" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 'yellow',
+          name: `أصفر`,
+          tool: `قطّارة لون`,
+          color: `var(--paint-yellow)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="8" rx="4" fill="var(--on-surface)"/><path d="M15 12h6v13l-3 6-3-6V12z" fill="var(--paint-yellow)" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 'blue',
+          name: `أزرق`,
+          tool: `قطّارة لون`,
+          color: `var(--paint-blue)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="8" rx="4" fill="var(--on-surface)"/><path d="M15 12h6v13l-3 6-3-6V12z" fill="var(--paint-blue)" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 'white',
+          name: `أبيض`,
+          tool: `قطّارة لون`,
+          color: `var(--paint-white)`,
+          svg: `<svg class="mat-icon" viewBox="0 0 36 36" aria-hidden="true"><rect x="14" y="4" width="8" height="8" rx="4" fill="var(--on-surface)"/><path d="M15 12h6v13l-3 6-3-6V12z" fill="var(--paint-white)" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/></svg>`
+        }
+      ];
+
+      // --- Total discoverable experiments (8 reactions + 7 colors = 15) ---
+      const TOTAL_DISCOVERIES = 15;
+
+      // --- App State ---
+      let currentMode = 'reactions';
+      let currentMix = [];
+      let discoveredIds = [];
+      let isMuted = false;
+      let audioCtx = null;
+      let dragState = null;
+
+      // --- Sound Synthesis (Web Audio API) ---
+      function ensureAudio() {
+        if (isMuted) return null;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playPourSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
+      function playFizzSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const bufferSize = Math.floor(ctx.sampleRate * 0.55);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.6));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+      }
+
+      function playPopBurstSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Comic pop
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.24);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.27);
+        playFizzSound();
+      }
+
+      function playBubbleSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const notes = [440, 587, 740, 880];
+        notes.forEach(function (freq, idx) {
+          const now = ctx.currentTime + idx * 0.07;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        });
+      }
+
+      function playSuccessChime() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (freq, idx) {
+          const now = ctx.currentTime + idx * 0.08;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      }
+
+      function playClearSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      // --- Persistence Helpers ---
+      async function saveState() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            await window.notebookAppApi.setAppState({
+              discoveredIds: discoveredIds,
+              isMuted: isMuted
+            });
+          }
+        } catch (err) {
+          // Ignore persistence errors silently
+        }
+      }
+
+      function updateProgressUI() {
+        const countEl = document.getElementById('progress-count');
+        const fillEl = document.getElementById('progress-fill');
+        const count = discoveredIds.length;
+        if (countEl) countEl.textContent = `${count}/${TOTAL_DISCOVERIES}`;
+        if (fillEl) {
+          const pct = Math.min(100, Math.round((count / TOTAL_DISCOVERIES) * 100));
+          fillEl.style.width = `${pct}%`;
+        }
+      }
+
+      function recordDiscovery(discoveryKey) {
+        if (!discoveryKey) return false;
+        if (discoveredIds.indexOf(discoveryKey) === -1) {
+          discoveredIds.push(discoveryKey);
+          updateProgressUI();
+          saveState();
+          return true;
+        }
+        return false;
+      }
+
+      // --- Reaction Logic (Grade-2 Logical & Fun Science) ---
+      function evaluateReaction(items) {
+        const has = function (id) { return items.indexOf(id) !== -1; };
+
+        // 1 item only
+        if (items.length === 1) {
+          const m = REACTION_MATERIALS.find(function (x) { return x.id === items[0]; });
+          const isSoda = items[0] === 'baking_soda';
+          return {
+            title: `أضفت ${m ? m.name : ''}!`,
+            desc: `أضف مادة ثانية لترى ماذا سيحدث داخل الكأس!`,
+            emoji: `🧪`,
+            bottomColor: isSoda ? `transparent` : (m ? m.color : `var(--chem-water)`),
+            bottomHeight: isSoda ? 0 : 62,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: isSoda,
+            fx: 'none',
+            sound: 'pour',
+            discoveryKey: null
+          };
+        }
+
+        // 3-item super combos
+        if ((has('vinegar') || has('lemon')) && has('baking_soda') && has('soap')) {
+          return {
+            title: `بركان الرغوة العملاق!`,
+            desc: `الصابون حبس فقاعات الغاز فصنع جبلاً مضحكاً من الرغوة!`,
+            emoji: `🫧`,
+            bottomColor: `var(--chem-volcano)`,
+            bottomHeight: 112,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'foam-burst',
+            sound: 'burst',
+            discoveryKey: `rx_foam_volcano`
+          };
+        }
+
+        if (has('water') && has('oil') && has('soap')) {
+          return {
+            title: `الصابون يفكك الزيت!`,
+            desc: `أمسك الصابون بقطرات الزيت وجعلها تمتزج بالماء!`,
+            emoji: `✨`,
+            bottomColor: `var(--chem-lemon)`,
+            bottomHeight: 105,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'soap-bubbles',
+            sound: 'bubbles',
+            discoveryKey: `rx_soap_emulsify`
+          };
+        }
+
+        // 2-item (or remaining 3-item) logical reactions
+        if (has('vinegar') && has('baking_soda')) {
+          return {
+            title: `بوووم! بركان الفوران!`,
+            desc: `انفجار بسيط وآمن! تفاعل الخل وصودا الخبز أطلق فقاعات غاز سريعة!`,
+            emoji: `🌋`,
+            bottomColor: `var(--chem-volcano)`,
+            bottomHeight: 105,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'burst-fizz',
+            sound: 'burst',
+            discoveryKey: `rx_vinegar_soda`
+          };
+        }
+
+        if (has('lemon') && has('baking_soda')) {
+          return {
+            title: `فوران الليمون المنعش!`,
+            desc: `الليمون حامض مثل الخل، لذلك فار مع صودا الخبز وأطلق فقاعات!`,
+            emoji: `🍋`,
+            bottomColor: `var(--chem-lemon)`,
+            bottomHeight: 102,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'fizz',
+            sound: 'fizz',
+            discoveryKey: `rx_lemon_soda`
+          };
+        }
+
+        if ((has('water') || has('vinegar') || has('lemon')) && has('soap')) {
+          return {
+            title: `عاصفة الفقاعات المرحة!`,
+            desc: `الصابون والسائل يحبسان الهواء معاً لصنع فقاعات طائرة!`,
+            emoji: `🫧`,
+            bottomColor: `var(--chem-soap)`,
+            bottomHeight: 96,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'soap-bubbles',
+            sound: 'bubbles',
+            discoveryKey: `rx_soap_bubbles`
+          };
+        }
+
+        if (has('oil') && (has('water') || has('vinegar') || has('lemon'))) {
+          const baseColor = has('lemon') ? `var(--chem-lemon)` : (has('vinegar') ? `var(--chem-vinegar)` : `var(--chem-water)`);
+          return {
+            title: `طبقات لا تختلط!`,
+            desc: `الزيت أخف ولا يذوب في الماء، لذلك يطفو دائماً في الأعلى!`,
+            emoji: `🥪`,
+            bottomColor: baseColor,
+            bottomHeight: 62,
+            topColor: `var(--chem-oil)`,
+            topHeight: 42,
+            showPowder: has('baking_soda'),
+            fx: 'pop',
+            sound: 'pour',
+            discoveryKey: `rx_oil_layers`
+          };
+        }
+
+        if (has('water') && has('baking_soda')) {
+          return {
+            title: `ذوبان هادئ!`,
+            desc: `اختفت صودا الخبز داخل الماء بهدوء دون أي فوران!`,
+            emoji: `💧`,
+            bottomColor: `var(--chem-water)`,
+            bottomHeight: 95,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'pour',
+            discoveryKey: `rx_water_soda`
+          };
+        }
+
+        if (has('oil') && has('baking_soda')) {
+          return {
+            title: `حبيبات في القاع!`,
+            desc: `صودا الخبز أثقل من الزيت ولا تذوب فيه، فهبطت إلى القاع!`,
+            emoji: `⬇️`,
+            bottomColor: `var(--chem-oil)`,
+            bottomHeight: 88,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: true,
+            fx: 'pop',
+            sound: 'pour',
+            discoveryKey: null
+          };
+        }
+
+        if (has('soap') && has('baking_soda')) {
+          return {
+            title: `عجينة صابونية ناعمة!`,
+            desc: `امتزجت الصودا بالصابون وصنعت رغوة كثيفة ناعمة!`,
+            emoji: `🧼`,
+            bottomColor: `var(--chem-foam-dot)`,
+            bottomHeight: 88,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: true,
+            fx: 'foam-only',
+            sound: 'bubbles',
+            discoveryKey: null
+          };
+        }
+
+        if (has('oil') && has('soap')) {
+          return {
+            title: `خليط لزج لامع!`,
+            desc: `الصابون يبدأ بالإمساك بالزيت! جرّب إضافة القليل من الماء!`,
+            emoji: `✨`,
+            bottomColor: `var(--chem-oil)`,
+            bottomHeight: 92,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'pour',
+            discoveryKey: null
+          };
+        }
+
+        // Remaining liquid + liquid mixes (water + vinegar, water + lemon, vinegar + lemon)
+        return {
+          title: `محلول صافٍ ممتزج!`,
+          desc: `امتزج السائلان معاً في خليط واحد متجانس بدون فقاعات!`,
+          emoji: `🥤`,
+          bottomColor: has('lemon') ? `var(--chem-lemon)` : `var(--chem-water)`,
+          bottomHeight: 98,
+          topColor: `transparent`,
+          topHeight: 0,
+          showPowder: false,
+          fx: 'pop',
+          sound: 'pour',
+          discoveryKey: `rx_clear_mix`
+        };
+      }
+
+      // --- Color Mixing Logic ---
+      function evaluateColorMix(items) {
+        const unique = [];
+        items.forEach(function (id) {
+          if (unique.indexOf(id) === -1) unique.push(id);
+        });
+        const has = function (id) { return unique.indexOf(id) !== -1; };
+
+        if (unique.length === 1) {
+          const c = COLOR_MATERIALS.find(function (x) { return x.id === unique[0]; });
+          const sameTapped = items.length > 1;
+          return {
+            title: sameTapped ? `نفس اللون ${c ? c.name : ''}!` : `قطرات من اللون ${c ? c.name : ''}`,
+            desc: sameTapped ? `أضف لوناً مختلفاً لترى اللون الجديد!` : `اختر لوناً ثانياً لتدمجهما معاً!`,
+            emoji: `🎨`,
+            bottomColor: c ? c.color : `var(--paint-red)`,
+            bottomHeight: items.length > 1 ? 84 : 62,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'pour',
+            discoveryKey: null
+          };
+        }
+
+        // 3 primary colors -> Brown!
+        if (has('red') && has('yellow') && has('blue')) {
+          return {
+            title: `لون بني شوكولاتة!`,
+            desc: `دمج الأحمر والأصفر والأزرق معاً يصنع لوناً بنياً غنياً!`,
+            emoji: `🍫`,
+            bottomColor: `var(--paint-brown)`,
+            bottomHeight: 112,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_brown`
+          };
+        }
+
+        if (has('red') && has('yellow')) {
+          return {
+            title: `لون برتقالي دافئ!`,
+            desc: `أحمر + أصفر = برتقالي جميل مثل البرتقالة!`,
+            emoji: `🍊`,
+            bottomColor: `var(--paint-orange)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_orange`
+          };
+        }
+
+        if (has('yellow') && has('blue')) {
+          return {
+            title: `لون أخضر منعش!`,
+            desc: `أصفر + أزرق = أخضر زاهٍ مثل أوراق الشجر!`,
+            emoji: `🌿`,
+            bottomColor: `var(--paint-green)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_green`
+          };
+        }
+
+        if (has('red') && has('blue')) {
+          return {
+            title: `لون بنفسجي رائع!`,
+            desc: `أحمر + أزرق = بنفسجي جميل مثل حبات العنب!`,
+            emoji: `🍇`,
+            bottomColor: `var(--paint-purple)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_purple`
+          };
+        }
+
+        if (has('red') && has('white')) {
+          return {
+            title: `لون وردي لطيف!`,
+            desc: `اللون الأبيض يجعل الأحمر أفتح ليصبح وردياً!`,
+            emoji: `🌸`,
+            bottomColor: `var(--paint-pink)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_pink`
+          };
+        }
+
+        if (has('blue') && has('white')) {
+          return {
+            title: `لون سماوي صافٍ!`,
+            desc: `اللون الأبيض يفتح الأزرق ليصبح بلون السماء الصافية!`,
+            emoji: `☁️`,
+            bottomColor: `var(--paint-sky)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_sky`
+          };
+        }
+
+        if (has('yellow') && has('white')) {
+          return {
+            title: `أصفر ليموني ناعم!`,
+            desc: `الأبيض مع الأصفر يصنع لوناً أصفر فاتحاً مبهجاً!`,
+            emoji: `🌟`,
+            bottomColor: `var(--paint-light-yellow)`,
+            bottomHeight: 100,
+            topColor: `transparent`,
+            topHeight: 0,
+            showPowder: false,
+            fx: 'pop',
+            sound: 'bubbles',
+            discoveryKey: `clr_light_yellow`
+          };
+        }
+
+        return {
+          title: `لون جديد مميز!`,
+          desc: `مزيج لوني رائع من إبداعك في المختبر!`,
+          emoji: `🎨`,
+          bottomColor: `var(--paint-purple)`,
+          bottomHeight: 100,
+          topColor: `transparent`,
+          topHeight: 0,
+          showPowder: false,
+          fx: 'pop',
+          sound: 'pour',
+          discoveryKey: null
+        };
+      }
+
+      // --- Render UI ---
+      function renderShelf() {
+        const shelf = document.getElementById('shelf-grid');
+        if (!shelf) return;
+        const list = currentMode === 'reactions' ? REACTION_MATERIALS : COLOR_MATERIALS;
+        shelf.classList.toggle('colors-mode', currentMode === 'colors');
+        shelf.innerHTML = '';
+
+        list.forEach(function (item) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mat-card';
+          if (currentMix.indexOf(item.id) !== -1) {
+            btn.classList.add('used');
+          }
+          btn.dataset.id = item.id;
+          btn.setAttribute('aria-label', `${item.name} - ${item.tool}`);
+          btn.innerHTML = `${item.svg}<span class="mat-name">${item.name}</span><span class="mat-tool">${item.tool}</span>`;
+
+          // Unified Pointer Events for Tap & Drag, plus Keyboard activation
+          btn.addEventListener('pointerdown', handlePointerDown);
+          btn.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              addIngredient(item.id);
+            }
+          });
+          shelf.appendChild(btn);
+        });
+      }
+
+      function renderChips() {
+        const chipsEl = document.getElementById('mix-chips');
+        const clearBtn = document.getElementById('clear-btn');
+        if (!chipsEl || !clearBtn) return;
+
+        if (currentMix.length === 0) {
+          chipsEl.innerHTML = `<span class="mix-chip-empty">الكأس فارغ — اختر مادتين للخلط!</span>`;
+          clearBtn.disabled = true;
+          return;
+        }
+
+        clearBtn.disabled = false;
+        const list = currentMode === 'reactions' ? REACTION_MATERIALS : COLOR_MATERIALS;
+        let html = '';
+        currentMix.forEach(function (id, idx) {
+          const item = list.find(function (x) { return x.id === id; });
+          if (idx > 0) html += `<span class="mix-plus" aria-hidden="true">+</span>`;
+          html += `<span class="mix-chip">${item ? item.name : id}</span>`;
+        });
+        chipsEl.innerHTML = html;
+      }
+
+      function applyBeakerVisuals(res) {
+        const liqBottom = document.getElementById('liquid-bottom');
+        const liqTop = document.getElementById('liquid-top');
+        const powder = document.getElementById('powder-layer');
+        const fxBubbles = document.getElementById('fx-bubbles');
+        const fxFoam = document.getElementById('fx-foam');
+        const fxBurst = document.getElementById('fx-burst');
+        const fxSoap = document.getElementById('fx-soap-bubbles');
+        const beakerSvg = document.getElementById('beaker-svg');
+
+        const baseBottomY = 186;
+        if (liqBottom) {
+          const h = res ? res.bottomHeight : 0;
+          liqBottom.setAttribute('height', String(h));
+          liqBottom.setAttribute('y', String(baseBottomY - h));
+          liqBottom.setAttribute('fill', res ? res.bottomColor : 'transparent');
+        }
+        if (liqTop) {
+          const topH = res ? res.topHeight : 0;
+          const botH = res ? res.bottomHeight : 0;
+          liqTop.setAttribute('height', String(topH));
+          liqTop.setAttribute('y', String(baseBottomY - botH - topH));
+          liqTop.setAttribute('fill', res ? res.topColor : 'transparent');
+        }
+        if (powder) powder.style.display = (res && res.showPowder) ? 'block' : 'none';
+
+        const fx = res ? res.fx : 'none';
+        if (fxBubbles) fxBubbles.style.display = (fx === 'fizz' || fx === 'burst-fizz' || fx === 'foam-burst') ? 'block' : 'none';
+        if (fxFoam) fxFoam.style.display = (fx === 'fizz' || fx === 'burst-fizz' || fx === 'foam-burst' || fx === 'foam-only') ? 'block' : 'none';
+        if (fxBurst) fxBurst.style.display = (fx === 'burst-fizz' || fx === 'foam-burst') ? 'block' : 'none';
+        if (fxSoap) fxSoap.style.display = (fx === 'soap-bubbles') ? 'block' : 'none';
+
+        if (beakerSvg) {
+          beakerSvg.classList.remove('shake', 'pop');
+          void beakerSvg.offsetWidth;
+          if (fx === 'burst-fizz' || fx === 'foam-burst' || fx === 'fizz') {
+            beakerSvg.classList.add('shake');
+          } else if (res) {
+            beakerSvg.classList.add('pop');
+          }
+        }
+      }
+
+      function renderResult(res, isNewDiscovery) {
+        const banner = document.getElementById('result-banner');
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+        const emojiEl = document.getElementById('result-emoji');
+        const badgeEl = document.getElementById('new-badge');
+
+        if (!res) {
+          if (banner) banner.classList.remove('is-reaction', 'is-discovery');
+          if (titleEl) titleEl.textContent = currentMode === 'reactions' ? `جاهز للتجربة!` : `جاهز لدمج الألوان!`;
+          if (descEl) descEl.textContent = currentMode === 'reactions'
+            ? `اضغط على مادتين أو اسحبهما إلى الكأس لترى التفاعل!`
+            : `اختر قطّارتين من الألوان لتصنع لوناً جديداً!`;
+          if (emojiEl) emojiEl.textContent = currentMode === 'reactions' ? `🧪` : `🎨`;
+          if (badgeEl) badgeEl.style.display = 'none';
+          return;
+        }
+
+        if (banner) {
+          banner.classList.add('is-reaction');
+          banner.classList.toggle('is-discovery', Boolean(isNewDiscovery));
+        }
+        if (titleEl) titleEl.textContent = res.title;
+        if (descEl) descEl.textContent = res.desc;
+        if (emojiEl) emojiEl.textContent = res.emoji;
+        if (badgeEl) badgeEl.style.display = isNewDiscovery ? 'inline-flex' : 'none';
+      }
+
+      function addIngredient(id) {
+        // Gentle hint if tapping the same single item in reactions mode
+        if (currentMode === 'reactions' && currentMix.length === 1 && currentMix[0] === id) {
+          const titleEl = document.getElementById('result-title');
+          const descEl = document.getElementById('result-desc');
+          if (titleEl) titleEl.textContent = `هذه المادة موجودة في الكأس!`;
+          if (descEl) descEl.textContent = `اختر مادة مختلفة لتخلطها معها!`;
+          playPourSound();
+          return;
+        }
+
+        // Max 3 items; a 4th starts a fresh experiment automatically for seamless kid play
+        if (currentMix.length >= 3) {
+          currentMix = [id];
+        } else {
+          if (currentMode === 'reactions' && currentMix.indexOf(id) !== -1) {
+            currentMix = [id];
+          } else {
+            currentMix.push(id);
+          }
+        }
+
+        const res = currentMode === 'reactions' ? evaluateReaction(currentMix) : evaluateColorMix(currentMix);
+        const isNew = recordDiscovery(res.discoveryKey);
+
+        renderShelf();
+        renderChips();
+        applyBeakerVisuals(res);
+        renderResult(res, isNew);
+
+        if (isNew) {
+          if (res.sound === 'burst') playPopBurstSound();
+          setTimeout(playSuccessChime, res.sound === 'burst' ? 220 : 80);
+        } else if (res.sound === 'burst') {
+          playPopBurstSound();
+        } else if (res.sound === 'fizz') {
+          playFizzSound();
+        } else if (res.sound === 'bubbles') {
+          playBubbleSound();
+        } else {
+          playPourSound();
+        }
+      }
+
+      // --- Pointer Drag-and-Drop + Tap ---
+      function handlePointerDown(e) {
+        const card = e.currentTarget;
+        if (!card || !card.dataset.id) return;
+        const id = card.dataset.id;
+
+        dragState = {
+          id: id,
+          startX: e.clientX,
+          startY: e.clientY,
+          dragging: false,
+          ghost: null,
+          card: card
+        };
+
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerCancel);
+      }
+
+      function handlePointerMove(e) {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        const dist = Math.hypot(dx, dy);
+
+        if (!dragState.dragging && dist > 10) {
+          dragState.dragging = true;
+          const ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          const icon = dragState.card.querySelector('.mat-icon');
+          if (icon) ghost.appendChild(icon.cloneNode(true));
+          document.body.appendChild(ghost);
+          dragState.ghost = ghost;
+        }
+
+        if (dragState.dragging && dragState.ghost) {
+          dragState.ghost.style.left = `${e.clientX}px`;
+          dragState.ghost.style.top = `${e.clientY}px`;
+          const bench = document.getElementById('lab-bench');
+          if (bench) {
+            const rect = bench.getBoundingClientRect();
+            const over = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+            bench.classList.toggle('drop-ready', over);
+          }
+        }
+      }
+
+      function cleanupDrag() {
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerUp);
+        window.removeEventListener('pointercancel', handlePointerCancel);
+        const bench = document.getElementById('lab-bench');
+        if (bench) bench.classList.remove('drop-ready');
+        if (dragState && dragState.ghost && dragState.ghost.parentNode) {
+          dragState.ghost.parentNode.removeChild(dragState.ghost);
+        }
+        dragState = null;
+      }
+
+      function handlePointerUp(e) {
+        if (!dragState) return;
+        const id = dragState.id;
+        const wasDragging = dragState.dragging;
+        let shouldAdd = !wasDragging;
+
+        if (wasDragging) {
+          const bench = document.getElementById('lab-bench');
+          if (bench) {
+            const rect = bench.getBoundingClientRect();
+            if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+              shouldAdd = true;
+            }
+          }
+        }
+
+        cleanupDrag();
+        if (shouldAdd) {
+          addIngredient(id);
+        }
+      }
+
+      function handlePointerCancel() {
+        cleanupDrag();
+      }
+
+      // --- Hoisted Global Handlers ---
+      window.switchMode = function switchMode(mode) {
+        if (mode !== 'reactions' && mode !== 'colors') return;
+        currentMode = mode;
+        currentMix = [];
+
+        const tabRx = document.getElementById('tab-reactions');
+        const tabClr = document.getElementById('tab-colors');
+        if (tabRx) tabRx.classList.toggle('active', mode === 'reactions');
+        if (tabClr) tabClr.classList.toggle('active', mode === 'colors');
+
+        playClearSound();
+        renderShelf();
+        renderChips();
+        applyBeakerVisuals(null);
+        renderResult(null, false);
+      };
+
+      window.clearBeaker = function clearBeaker() {
+        currentMix = [];
+        playClearSound();
+        renderShelf();
+        renderChips();
+        applyBeakerVisuals(null);
+        renderResult(null, false);
+      };
+
+      window.toggleSound = function toggleSound() {
+        isMuted = !isMuted;
+        const btn = document.getElementById('sound-toggle');
+        const iconOn = document.getElementById('sound-icon-on');
+        const iconOff = document.getElementById('sound-icon-off');
+        if (btn) btn.classList.toggle('muted', isMuted);
+        if (iconOn) iconOn.style.display = isMuted ? 'none' : 'block';
+        if (iconOff) iconOff.style.display = isMuted ? 'block' : 'none';
+        if (!isMuted) playPourSound();
+        saveState();
+      };
+
+      // --- App Boot & State Hydration ---
+      async function initApp() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              if (Array.isArray(saved.discoveredIds)) {
+                discoveredIds = saved.discoveredIds.slice(0, TOTAL_DISCOVERIES);
+              }
+              if (typeof saved.isMuted === 'boolean') {
+                isMuted = saved.isMuted;
+                const btn = document.getElementById('sound-toggle');
+                const iconOn = document.getElementById('sound-icon-on');
+                const iconOff = document.getElementById('sound-icon-off');
+                if (btn) btn.classList.toggle('muted', isMuted);
+                if (iconOn) iconOn.style.display = isMuted ? 'none' : 'block';
+                if (iconOff) iconOff.style.display = isMuted ? 'block' : 'none';
+              }
+            }
+          }
+        } catch (err) {
+          // Proceed with empty state if state API unavailable
+        }
+
+        updateProgressUI();
+        renderShelf();
+        renderChips();
+        applyBeakerVisuals(null);
+        renderResult(null, false);
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>

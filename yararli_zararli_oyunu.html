@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Yararlı mı? Zararlı mı?</title>
+  <style>
+    /* Reset ve Temel Ayarlar - Kaydırma çubuğunu tamamen engelle */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+      color: #1e293b;
+    }
+
+    /* Ana Uygulama Kapsayıcısı */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vh, 24px) clamp(12px, 3vw, 32px);
+      overflow: hidden;
+    }
+
+    /* Ses Aç/Kapat Düğmesi */
+    #mute-btn {
+      position: absolute;
+      top: clamp(10px, 2vh, 20px);
+      right: clamp(10px, 2vw, 24px);
+      width: clamp(42px, 6vw, 52px);
+      height: clamp(42px, 6vw, 52px);
+      border-radius: 50%;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    #mute-btn:hover {
+      transform: scale(1.06);
+      border-color: #94a3b8;
+    }
+
+    #mute-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Ekran Yapısı */
+    .screen {
+      width: 100%;
+      max-width: 780px;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.5vh, 24px);
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Başlangıç Ekranı */
+    .start-card {
+      background: #ffffff;
+      border-radius: clamp(20px, 4vw, 32px);
+      padding: clamp(24px, 5vh, 48px) clamp(20px, 4vw, 48px);
+      box-shadow: 0 18px 40px rgba(14, 116, 144, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04);
+      border: 4px solid #bae6fd;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.5vh, 24px);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .emoji-banner {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      letter-spacing: 6px;
+      line-height: 1.2;
+      animation: float 2.8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title {
+      font-size: clamp(1.8rem, 5.2vw, 3.2rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .title .green-text { color: #16a34a; }
+    .title .red-text { color: #dc2626; }
+
+    .subtitle {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* Ana Buton Stilleri */
+    .primary-btn {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: none;
+      border-bottom: 6px solid #0369a1;
+      border-radius: 999px;
+      padding: clamp(14px, 2.4vh, 20px) clamp(32px, 6vw, 56px);
+      font-size: clamp(1.2rem, 3.2vw, 1.7rem);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(2, 132, 199, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:active {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+    }
+
+    /* Oyun Ekranı Üst Çubuk */
+    .game-screen {
+      justify-content: space-between;
+      padding-top: clamp(4px, 1vh, 10px);
+      padding-bottom: clamp(6px, 1.5vh, 16px);
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: clamp(50px, 8vw, 64px); /* Ses düğmesi için boşluk */
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 999px;
+      padding: clamp(6px, 1.2vh, 10px) clamp(14px, 2.5vw, 22px);
+      font-size: clamp(1rem, 2.6vw, 1.35rem);
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+    }
+
+    .badge.score-badge {
+      border-color: #fde047;
+      background: #fefce8;
+      color: #854d0e;
+    }
+
+    /* Merkez Kart */
+    .flashcard-wrapper {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .flashcard {
+      background: #ffffff;
+      border-radius: clamp(22px, 4vw, 34px);
+      border: 5px solid #e2e8f0;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      max-height: clamp(200px, 46vh, 390px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2.5vh, 28px);
+      gap: clamp(8px, 2vh, 18px);
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .flashcard.pop {
+      animation: cardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.88); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .food-emoji {
+      font-size: clamp(4.2rem, 16vh, 8.5rem);
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.08));
+    }
+
+    .food-name {
+      font-size: clamp(1.8rem, 5vh, 3rem);
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* Seçenek Düğmeleri */
+    .options-area {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2vh, 16px);
+      flex-shrink: 0;
+    }
+
+    .choices {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 2.5vw, 20px);
+    }
+
+    @media (max-width: 440px) {
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: clamp(14px, 2.4vh, 22px) clamp(12px, 2vw, 20px);
+      font-size: clamp(1.15rem, 3vw, 1.6rem);
+      font-weight: 900;
+      border-radius: clamp(16px, 3vw, 24px);
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .choice-btn.healthy {
+      border: 4px solid #22c55e;
+      color: #15803d;
+      border-bottom-width: 7px;
+    }
+
+    .choice-btn.unhealthy {
+      border: 4px solid #ef4444;
+      color: #b91c1c;
+      border-bottom-width: 7px;
+    }
+
+    .choice-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+
+    .choice-btn:not(:disabled):active {
+      transform: translateY(3px);
+      border-bottom-width: 4px;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    /* Doğru / Yanlış Vurguları */
+    .choice-btn.is-correct {
+      border: 6px solid #16a34a !important;
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25), 0 8px 20px rgba(22, 163, 74, 0.25) !important;
+      transform: scale(1.03);
+    }
+
+    .choice-btn.is-wrong {
+      border: 6px solid #dc2626 !important;
+      background-color: #fee2e2 !important;
+      color: #7f1d1d !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 20px rgba(220, 38, 38, 0.25) !important;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Sonraki Soru Düğmesi (Sadece yanlışta görünür) */
+    #next-btn-container {
+      width: 100%;
+      min-height: clamp(48px, 7vh, 62px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #next-btn {
+      display: none;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #451a03;
+      border: none;
+      border-bottom: 5px solid #b45309;
+      border-radius: 999px;
+      padding: clamp(10px, 1.8vh, 14px) clamp(28px, 5vw, 44px);
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(245, 158, 11, 0.3);
+      animation: fadeIn 0.25s ease;
+    }
+
+    #next-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #next-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* Bitiş Ekranı */
+    .end-card {
+      background: #ffffff;
+      border-radius: clamp(22px, 4vw, 34px);
+      padding: clamp(24px, 5vh, 48px) clamp(20px, 4vw, 48px);
+      box-shadow: 0 18px 40px rgba(14, 116, 144, 0.14);
+      border: 4px solid #fde047;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2.5vh, 22px);
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .trophy-icon {
+      font-size: clamp(4rem, 12vh, 6.5rem);
+      line-height: 1;
+      animation: bounce 1.5s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
+
+    .final-score {
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      font-weight: 900;
+      color: #0284c7;
+      background: #f0f9ff;
+      border: 4px solid #bae6fd;
+      border-radius: 24px;
+      padding: clamp(8px, 1.5vh, 14px) clamp(24px, 5vw, 40px);
+    }
+
+    .encourage-msg {
+      font-size: clamp(1.3rem, 3.8vw, 2rem);
+      font-weight: 800;
+      color: #15803d;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Ses Aç / Kapat Düğmesi -->
+    <button id="mute-btn" type="button" aria-label="Sesi Aç veya Kapat" title="Ses">🔊</button>
+
+    <!-- 1. BAŞLANGIÇ EKRANI -->
+    <section id="start-screen" class="screen active">
+      <div class="start-card">
+        <div class="emoji-banner" aria-hidden="true">🥛🥚🍊 🍬🍔🥤</div>
+        <h1 class="title">
+          <span class="green-text">Yararlı mı?</span><br>
+          <span class="red-text">Zararlı mı?</span>
+        </h1>
+        <p class="subtitle">Doğru cevabı seç!</p>
+        <button id="start-btn" class="primary-btn" type="button">Oyuna Başla</button>
+      </div>
+    </section>
+
+    <!-- 2. OYUN EKRANI -->
+    <section id="game-screen" class="screen game-screen">
+      <div class="top-bar">
+        <div id="progress-text" class="badge">1 / 17</div>
+        <div id="score-text" class="badge score-badge">Puan: 0</div>
+      </div>
+
+      <div class="flashcard-wrapper">
+        <div id="flashcard" class="flashcard">
+          <div id="food-emoji" class="food-emoji" aria-hidden="true">🧀</div>
+          <div id="food-name" class="food-name">peynir</div>
+        </div>
+      </div>
+
+      <div class="options-area">
+        <div class="choices">
+          <button id="btn-healthy" class="choice-btn healthy" type="button" data-type="yararli">
+            <span aria-hidden="true">✅</span>
+            <span>Yararlı Gıda</span>
+          </button>
+          <button id="btn-unhealthy" class="choice-btn unhealthy" type="button" data-type="zararli">
+            <span aria-hidden="true">❌</span>
+            <span>Zararlı Gıda</span>
+          </button>
+        </div>
+
+        <div id="next-btn-container">
+          <button id="next-btn" type="button">
+            <span>Sonraki Soru</span>
+            <span aria-hidden="true">➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BİTİŞ EKRANI -->
+    <section id="end-screen" class="screen">
+      <div class="end-card">
+        <div class="trophy-icon" aria-hidden="true">🏆</div>
+        <h2 class="title">Oyun Bitti!</h2>
+        <div id="final-score" class="final-score">17 / 17</div>
+        <p id="encourage-msg" class="encourage-msg">Harikasın!</p>
+        <button id="restart-btn" class="primary-btn" type="button">Tekrar Oyna</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Ders Kelime Bankası (Toplam 17 öğe: 9 Yararlı, 8 Zararlı)
+      const VOCABULARY = [
+        // Yararlı Gıda (9 öğe)
+        { name: 'peynir', emoji: '🧀', type: 'yararli' },
+        { name: 'tereyağı', emoji: '🧈', type: 'yararli' },
+        { name: 'portakal suyu', emoji: '🍊', type: 'yararli' },
+        { name: 'zeytin', emoji: '🫒', type: 'yararli' },
+        { name: 'ayran', emoji: '🥛', type: 'yararli' },
+        { name: 'bal', emoji: '🍯', type: 'yararli' },
+        { name: 'yumurta', emoji: '🥚', type: 'yararli' },
+        { name: 'süt', emoji: '🥛', type: 'yararli' },
+        { name: 'reçel', emoji: '🍓', type: 'yararli' },
+        // Zararlı Gıda (8 öğe)
+        { name: 'şeker', emoji: '🍬', type: 'zararli' },
+        { name: 'bisküvi', emoji: '🍪', type: 'zararli' },
+        { name: 'gofret', emoji: '🧇', type: 'zararli' },
+        { name: 'çikolata', emoji: '🍫', type: 'zararli' },
+        { name: 'pasta', emoji: '🎂', type: 'zararli' },
+        { name: 'cips', emoji: '🥔', type: 'zararli' },
+        { name: 'kola', emoji: '🥤', type: 'zararli' },
+        { name: 'hamburger', emoji: '🍔', type: 'zararli' }
+      ];
+
+      // Oyun Durumu
+      let questions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let autoAdvanceTimer = null;
+      let isMuted = false;
+
+      // Web Audio API Bağlamı
+      let audioCtx = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+              audioCtx = new AudioContext();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (err) {
+          // Ses başlatılamazsa sessiz devam et
+        }
+      }
+
+      // Basit Nota Çalıcı
+      function playTone(freq, duration, startOffset, waveType, volume) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime + (startOffset || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = waveType || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(volume || 0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (err) {
+          // Ses hatasını yoksay
+        }
+      }
+
+      function playClickSound() {
+        ensureAudio();
+        playTone(520, 0.08, 0, 'sine', 0.12);
+      }
+
+      function playCorrectSound() {
+        ensureAudio();
+        playTone(523.25, 0.14, 0.00, 'triangle', 0.18); // C5
+        playTone(659.25, 0.14, 0.10, 'triangle', 0.18); // E5
+        playTone(783.99, 0.28, 0.20, 'triangle', 0.20); // G5
+      }
+
+      function playWrongSound() {
+        ensureAudio();
+        playTone(300, 0.18, 0.00, 'sawtooth', 0.12);
+        playTone(220, 0.30, 0.15, 'sawtooth', 0.12);
+      }
+
+      function playVictorySound() {
+        ensureAudio();
+        playTone(523.25, 0.16, 0.00, 'triangle', 0.18); // C5
+        playTone(659.25, 0.16, 0.13, 'triangle', 0.18); // E5
+        playTone(783.99, 0.16, 0.26, 'triangle', 0.18); // G5
+        playTone(1046.50, 0.45, 0.40, 'triangle', 0.22); // C6
+      }
+
+      // Fisher-Yates Karıştırma Algoritması
+      function shuffleArray(array) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      // DOM Elemanları
+      const startScreen = document.getElementById('start-screen');
+      const gameScreen = document.getElementById('game-screen');
+      const endScreen = document.getElementById('end-screen');
+
+      const startBtn = document.getElementById('start-btn');
+      const restartBtn = document.getElementById('restart-btn');
+      const muteBtn = document.getElementById('mute-btn');
+
+      const progressText = document.getElementById('progress-text');
+      const scoreText = document.getElementById('score-text');
+      const flashcard = document.getElementById('flashcard');
+      const foodEmoji = document.getElementById('food-emoji');
+      const foodName = document.getElementById('food-name');
+
+      const btnHealthy = document.getElementById('btn-healthy');
+      const btnUnhealthy = document.getElementById('btn-unhealthy');
+      const nextBtn = document.getElementById('next-btn');
+
+      const finalScore = document.getElementById('final-score');
+      const encourageMsg = document.getElementById('encourage-msg');
+
+      // Ekran Değiştirici
+      function showScreen(screenEl) {
+        startScreen.classList.remove('active');
+        gameScreen.classList.remove('active');
+        endScreen.classList.remove('active');
+        screenEl.classList.add('active');
+      }
+
+      // Oyunu Başlat
+      function startGame() {
+        if (autoAdvanceTimer) {
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = null;
+        }
+        playClickSound();
+        questions = shuffleArray(VOCABULARY);
+        currentIndex = 0;
+        score = 0;
+        updateScoreUI();
+        showScreen(gameScreen);
+        renderQuestion();
+      }
+
+      function updateScoreUI() {
+        scoreText.textContent = 'Puan: ' + score;
+      }
+
+      // Soruyu Ekrana Çiz
+      function renderQuestion() {
+        const item = questions[currentIndex];
+        progressText.textContent = (currentIndex + 1) + ' / ' + questions.length;
+        foodEmoji.textContent = item.emoji;
+        foodName.textContent = item.name;
+
+        // Kart animasyonunu yeniden tetikle
+        flashcard.classList.remove('pop');
+        void flashcard.offsetWidth;
+        flashcard.classList.add('pop');
+
+        // Düğmeleri sıfırla
+        btnHealthy.disabled = false;
+        btnUnhealthy.disabled = false;
+        btnHealthy.classList.remove('is-correct', 'is-wrong');
+        btnUnhealthy.classList.remove('is-correct', 'is-wrong');
+        nextBtn.classList.remove('visible');
+      }
+
+      // Cevap Kontrolü
+      function handleAnswer(selectedType) {
+        const item = questions[currentIndex];
+        const selectedBtn = selectedType === 'yararli' ? btnHealthy : btnUnhealthy;
+        const correctBtn = item.type === 'yararli' ? btnHealthy : btnUnhealthy;
+
+        // Çift tıklamayı engellemek için hemen devre dışı bırak
+        btnHealthy.disabled = true;
+        btnUnhealthy.disabled = true;
+
+        if (selectedType === item.type) {
+          // DOĞRU CEVAP
+          score += 1;
+          updateScoreUI();
+          selectedBtn.classList.add('is-correct');
+          playCorrectSound();
+
+          // 1.2 saniye sonra otomatik olarak sonraki soruya geç
+          autoAdvanceTimer = setTimeout(function () {
+            goToNextQuestion();
+          }, 1200);
+        } else {
+          // YANLIŞ CEVAP
+          selectedBtn.classList.add('is-wrong');
+          correctBtn.classList.add('is-correct');
+          playWrongSound();
+
+          // Duraklat ve "Sonraki Soru" düğmesini göster
+          nextBtn.classList.add('visible');
+        }
+      }
+
+      // Sonraki Soruya Geç veya Oyunu Bitir
+      function goToNextQuestion() {
+        if (autoAdvanceTimer) {
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = null;
+        }
+        currentIndex += 1;
+        if (currentIndex < questions.length) {
+          renderQuestion();
+        } else {
+          endGame();
+        }
+      }
+
+      // Bitiş Ekranı
+      function endGame() {
+        finalScore.textContent = score + ' / ' + questions.length;
+        if (score === questions.length) {
+          encourageMsg.textContent = 'Harikasın! Hepsi doğru!';
+        } else if (score >= Math.ceil(questions.length * 0.7)) {
+          encourageMsg.textContent = 'Tebrikler! Çok iyi!';
+        } else {
+          encourageMsg.textContent = 'Tekrar dene!';
+        }
+        showScreen(endScreen);
+        playVictorySound();
+      }
+
+      // Olay Dinleyicileri
+      startBtn.addEventListener('click', startGame);
+      restartBtn.addEventListener('click', startGame);
+
+      btnHealthy.addEventListener('click', function () {
+        handleAnswer('yararli');
+      });
+
+      btnUnhealthy.addEventListener('click', function () {
+        handleAnswer('zararli');
+      });
+
+      nextBtn.addEventListener('click', function () {
+        playClickSound();
+        goToNextQuestion();
+      });
+
+      muteBtn.addEventListener('click', function () {
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
+        if (!isMuted) {
+          playClickSound();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
